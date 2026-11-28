@@ -65,7 +65,6 @@ public class GameRunning extends JFrame{
     private ArrayList<Room> Rooms;
 
 
-
     public GameRunning(ArrayList<Tenant> tenants, ArrayList<Room> rooms) throws Exception{
         new Exception("GameRunning created").printStackTrace();
         this.Chii = tenants;
@@ -376,32 +375,6 @@ public class GameRunning extends JFrame{
             }
         });
     }
-
-//    private void showOption(JPanel panel) {
-//        panel.setLayout(null);
-//        lblOptions = new JLabel("OPTIONS"); // temporary
-//        lblOptions.setFont(bakso.deriveFont(Font.PLAIN, 30f));
-//        lblOptions.setForeground(Color.BLACK);
-//        panel.add(lblOptions);
-//
-//        lblShowRecords = new JLabel("Show Records"); // temporary
-//        lblShowRecords.setFont(bakso.deriveFont(Font.PLAIN, 24f));
-//        lblShowRecords.setForeground(Color.BLACK);
-//        panel.add(lblShowRecords);
-//
-//        lblShowRooms = new JLabel("Show Rooms"); // temporary
-//        lblShowRooms.setFont(bakso.deriveFont(Font.PLAIN, 24f));
-//        lblShowRooms.setForeground(Color.BLACK);
-//        panel.add(lblShowRooms);
-//        panel.addComponentListener(new ComponentAdapter() {
-//            @Override
-//            public void componentResized(ComponentEvent e) {
-//                lblOptions.setBounds(scaled(panel,0.20, 0.46, 0.09, 0.04));
-//                lblShowRecords.setBounds(scaled(panel, 0.19, 0.52, 0.23, 0.06));
-//                lblShowRooms.setBounds(scaled(panel, 0.19, 0.59, 0.23, 0.06));
-//            }
-//        });
-//    }
 
     private void showOption(JPanel panel) {
         panel.setLayout(null);
