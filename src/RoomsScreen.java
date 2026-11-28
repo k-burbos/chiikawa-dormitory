@@ -2,19 +2,50 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.InputStream;
 import java.net.URL;
 
 public class RoomsScreen extends JFrame {
     private Font bakso;
+    private CardLayout cardLayout;
     private JPanel container;
     private JPanel roomsScreen;
-    private JLabel Room1;
-    private JLabel Room2;
-    private JLabel Room3;
+    private JPanel RoomInfo1;
+    private JPanel RoomInfo2;
+    private JPanel RoomInfo3;
+    private static final double BOX_X = 0.27;
+    private static final double BOX_W = 0.58;
+    private static final double BOX_H = 0.21;
+    private static final double[] BOX_Y = {0.1, 0.35, 0.6};
+    private static final String[] BOX_CARDS = {"RoomInfo1", "RoomInfo2", "RoomInfo3"};
+    private ImageIcon computerIcon;
+    private ImageIcon greyBGIcon;
+    private ImageIcon spriteIcon;
 
     public RoomsScreen() {
         setContentPane(container);
+
+        cardLayout = (CardLayout) container.getLayout();
+        container.add(RoomInfo1, "RoomInfo1");
+        container.add(RoomInfo2, "RoomInfo2");
+        container.add(RoomInfo3, "RoomInfo3");
+
+
+        roomsScreen.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                for(int i=0; i<3;i++){
+                    Rectangle box = scaled(roomsScreen, BOX_X, BOX_Y[i], BOX_W, BOX_H);
+                    if (box.contains(e.getPoint())) {
+                        cardLayout.show(container, BOX_CARDS[i]);
+                        return;
+                    }
+                }
+
+            }
+        });
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setSize(1920, 1080);
         setResizable(false);
@@ -44,6 +75,8 @@ public class RoomsScreen extends JFrame {
         }
 
     }
+
+
     private void showRoomScreen(JPanel panel) {
         panel.setLayout(null);
 
@@ -114,7 +147,6 @@ public class RoomsScreen extends JFrame {
 
         JLabel seeDetails2 = new JLabel("Click here for more details");
         seeDetails2.setFont(bakso.deriveFont(Font.PLAIN, 20f));
-
         seeDetails2.setForeground(new Color(0x442B1B));
         panel.add(seeDetails2);
 
@@ -152,13 +184,13 @@ public class RoomsScreen extends JFrame {
         bakso = loadBakso();
 
         URL sprite = getClass().getResource("/Images/ChiikawasSprites/chiikawaHappy_1.png");
-        ImageIcon spriteIcon = (sprite != null) ? new ImageIcon(sprite) : null;
+        spriteIcon = (sprite != null) ? new ImageIcon(sprite) : null;
 
         URL computerUrl = getClass().getResource("/Images/Backgrounds/computerBG.png");
-        ImageIcon computerIcon = (computerUrl != null) ? new ImageIcon(computerUrl) : null;
+        computerIcon = (computerUrl != null) ? new ImageIcon(computerUrl) : null;
 
         URL greyBG = getClass().getResource("/Images/Elements/greyRectangle.png");
-        ImageIcon greyBGIcon = (greyBG != null) ? new ImageIcon(greyBG) : null;
+        greyBGIcon = (greyBG != null) ? new ImageIcon(greyBG) : null;
 
         URL greyCircle = getClass().getResource("/Images/Elements/greyCircle.png");
         ImageIcon greyCircleIcon = (greyCircle != null) ? new ImageIcon(greyCircle) : null;
@@ -181,6 +213,16 @@ public class RoomsScreen extends JFrame {
         };
 
         showRoomScreen(roomsScreen);
+
+        RoomInfo1 = new JPanel(){
+
+            protected void paintComponent(Graphics g){
+                super.paintComponent(g);
+                drawImage(g, computerIcon, this, -0.15, -0.2, 1.3, 1.2);
+//                drawImage(g, greyBGIcon, this, 0.27, 0.1, 0.58, 0.21);
+//                drawImage(g, spriteIcon, this, 0.143, 0.1, 0.12, 0.21);
+            }
+        };
     }
 
     public static void main(String[] args) {
