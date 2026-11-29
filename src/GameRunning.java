@@ -60,6 +60,8 @@ public class GameRunning extends JFrame{
     private final Random random = new Random(); // randomise the request
     private String requestedRoom;
     private int requestedMonths;
+    private int randomPaymentOption;
+    private int selectedDialogue;
 
     private ArrayList<Tenant> Chii;
     private ArrayList<Room> Rooms;
@@ -126,6 +128,8 @@ public class GameRunning extends JFrame{
         panel.add(cash);
         panel.add(online);
 
+        String requestedPayment = (randomPaymentOption == 1) ? "Online" : "Cash";
+
         while (true) {
             int result = JOptionPane.showConfirmDialog(
                     null,
@@ -135,32 +139,37 @@ public class GameRunning extends JFrame{
                     JOptionPane.PLAIN_MESSAGE
             );
 
-            if(result == JOptionPane.CANCEL_OPTION){
-                System.out.println("User Pressed Cancel");
-                return;
-            } else if(result != JOptionPane.OK_OPTION){
-                System.out.println("System Closed without selection");
-                return;
+            if(result != JOptionPane.OK_OPTION) return;
+            String monthsText = tf.getText().trim();
+            String roomChoice = getSelectedButtonText(bedrooms);
+            String paymentChoice = getSelectedButtonText(payments);
+
+            if(monthsText.isEmpty() || roomChoice == null || paymentChoice == null) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Please fill in everything: rooms, months, and payment method."
+                        );
+                continue;
             }
 
             int months;
             try {
-                months = Integer.parseInt(tf.getText().trim());
+                months = Integer.parseInt(monthsText);
             } catch (NumberFormatException e) {
-                JOptionPane.showMessageDialog(panel, "Input a number.");
+                JOptionPane.showMessageDialog(this, "Months must be a whole number.");
                 continue;
             }
 
-            if(months != requestedMonths) {
-                JOptionPane.showMessageDialog(null, "Enter the correct month.");
+            if(months != requestedMonths
+               || !roomChoice.equals(requestedRoom)
+               || !paymentChoice.equals(requestedPayment)) {
+                JOptionPane.showMessageDialog(this, "That is not what Chiikawa asked for. Try again!");
+                tf.setText("");
+                bedrooms.clearSelection();
+                payments.clearSelection();
                 continue;
             }
 
-            String roomChoice = getSelectedButtonText(bedrooms);
-            if (!requestedRoom.equals(roomChoice)) {
-                JOptionPane.showMessageDialog(null, "Not quite right. Try again.");
-                continue;
-            }
 //            cardLayout.show(cardContainer, "ThankScreen");
 //            if(requestedMonths == months && roomChoice == requestedRoom){
 //                GameManager.rooms.get(GameManager.getRoom(requestedRoom)).setTenants(Chii);
@@ -173,25 +182,75 @@ public class GameRunning extends JFrame{
 //            System.out.println("User Pressed Cancel");
 //        } else {
 //            System.out.println("System Closed without selection");
-
-            String paymentChoice = getSelectedButtonText(payments);
-            if (paymentChoice == null) {
-                JOptionPane.showMessageDialog(null, "Choose a payment method.");
-                continue;
+            switch(selectedDialogue) {
+                case 0:
+                    boolean checkedIn = Admin.checkInTenant(
+                        this,
+                        "Chiikawa",
+                        roomChoice,
+                        months,
+                        getTotalRent(),
+                        paymentChoice
+                    );
+                    if(checkedIn) cardLayout.show(cardContainer, "ThankScreen");
+                    return;
+                case 1:
+                    boolean checkedIn1_1 = Admin.checkInTenant(
+                            this,
+                            "Chiikawa",
+                            roomChoice,
+                            months,
+                            getTotalRent(),
+                            paymentChoice
+                    );
+                    boolean checkedIn1_2 = Admin.checkInTenant(
+                            this,
+                            "Hachiware",
+                            roomChoice,
+                            months,
+                            getTotalRent(),
+                            paymentChoice
+                    );
+                    if(checkedIn1_1 && checkedIn1_2) cardLayout.show(cardContainer, "ThankScreen");
+                    break;
+                case 2:
+                    boolean checkedIn2_1 = Admin.checkInTenant(
+                            this,
+                            "Chiikawa",
+                            roomChoice,
+                            months,
+                            getTotalRent(),
+                            paymentChoice
+                    );
+                    boolean checkedIn2_2 = Admin.checkInTenant(
+                            this,
+                            "Hachiware",
+                            roomChoice,
+                            months,
+                            getTotalRent(),
+                            paymentChoice
+                    );
+                    boolean checkedIn2_3 = Admin.checkInTenant(
+                            this,
+                            "Usagi",
+                            roomChoice,
+                            months,
+                            getTotalRent(),
+                            paymentChoice
+                    );
+                    boolean checkedIn2_4 = Admin.checkInTenant(
+                            this,
+                            "Rakko",
+                            roomChoice,
+                            months,
+                            getTotalRent(),
+                            paymentChoice
+                    );
+                    if(checkedIn2_1 && checkedIn2_2 &&
+                    checkedIn2_3 && checkedIn2_4) cardLayout.show(cardContainer, "ThankScreen");
+                    break;
             }
 
-            boolean checkedIn = Admin.checkInTenant(
-                    this,
-                    "Chiikawa",
-                    roomChoice,
-                    months,
-                    getTotalRent(),
-                    paymentChoice
-            );
-
-            if (checkedIn) {
-                cardLayout.show(cardContainer, "ThankScreen");
-            }
             return;
         }
     }
@@ -296,7 +355,7 @@ public class GameRunning extends JFrame{
     private void pickRandomRequest() {
         requestedMonths = random.nextInt(6) + 1; // basically one month or six
         String monthText = (requestedMonths == 1) ? "1 month" : requestedMonths + " months";
-        int randomPaymentOption = chooseRandomPayment();
+        randomPaymentOption = chooseRandomPayment();
         String talk; // before they pick yes
         String transaction; // what they say after you pick yes
         String paymentChosen;
@@ -306,7 +365,8 @@ public class GameRunning extends JFrame{
             paymentChosen = " I'll pay online..!";
         }
 
-        switch(random.nextInt(3)) { // randomizing room request
+        selectedDialogue = random.nextInt(3);
+        switch(selectedDialogue) { // randomizing room request
             case 0:
                 requestedRoom = "Single";
                 talk = "Uuww... I'd like a room all to myself!";
