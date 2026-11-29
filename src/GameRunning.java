@@ -95,6 +95,34 @@ public class GameRunning extends JFrame{
 
     }
 
+
+    private void showGameOver(){
+        String gameOver = "Game Over!" + "\n" + "Total points: " + GameManager.getPoints() + "\n\n" + "Thank you for playing Seratokawa! Uwa!";
+        JOptionPane.showMessageDialog(
+                this,
+                gameOver,
+                "Game Over",
+                JOptionPane.PLAIN_MESSAGE
+        );
+        dispose();
+        GameManager.setGameOverState(true);
+        startScreen.start();
+    }
+
+    private void showRoomOccupied(){
+        String roomOccupied = "Room occupied!" + "\n" + "-2000 Points" + "\n\n" + "Current Points: " + + GameManager.getPoints();
+        JOptionPane.showMessageDialog(
+                this,
+                roomOccupied,
+                "Room Occupied",
+                JOptionPane.PLAIN_MESSAGE
+        );
+
+        if(GameManager.getPoints() == 0) showGameOver();
+
+        cardLayout.show(cardContainer, "NoScreen");
+    }
+
     private void showTransactionDialog() throws Exception{
         JRadioButton one = new JRadioButton("Single");
         one.setActionCommand("Single");
@@ -165,7 +193,8 @@ public class GameRunning extends JFrame{
 //            cardLayout.show(cardContainer, "ThankScreen");
 //            if(requestedMonths == months && roomChoice == requestedRoom){
 //                GameManager.rooms.get(GameManager.getRoom(requestedRoom)).setTenants(Chii);
-//                GameManager.setPoints(GameManager.getPoints() + 1000);
+            GameManager.setTenants(requestedRoom, Chii);
+            GameManager.setPoints(GameManager.getPoints() + 1000);
 //            } else{
 //                GameManager.setPoints(GameManager.getPoints() - 2000);
 //                if(GameManager.getPoints() < 0) throw new Exception("Game Over");
@@ -371,7 +400,8 @@ public class GameRunning extends JFrame{
             @Override
             public void mouseClicked(MouseEvent e) {
                 if(xBtnBounds(panel).contains(e.getPoint())){
-                    action.run();
+                    showGameOver();
+//                    action.run();
                 }
             }
         });
@@ -649,16 +679,15 @@ public class GameRunning extends JFrame{
         optnYes.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                if(GameManager.rooms.get(GameManager.getRoom(requestedRoom)).getTenantSize() != 0){
-                    GameManager.setPoints(GameManager.getPoints() - 2000);
-//
-//                    JPanel roomOccupied = new JPanel();
-//                    add some
-                }
                 showOption = false;
                 optnNo.setVisible(false);
                 optnYes.setVisible(false);
-                cardLayout.show(cardContainer, "YesScreen");
+                if(GameManager.getTenantSize(requestedRoom) != 0){
+                    GameManager.setPoints(GameManager.getPoints() - 2000);
+                    showRoomOccupied();
+                } else {
+                    cardLayout.show(cardContainer, "YesScreen");
+                }
 
             }
         });
@@ -844,4 +873,15 @@ public class GameRunning extends JFrame{
 
 
     }
+    private Font loadFont(String path, float size) { // alows using of custom fonts
+            try (InputStream in = getClass().getResourceAsStream(path)) {
+                Font font = Font.createFont(Font.TRUETYPE_FONT, in);
+                GraphicsEnvironment.getLocalGraphicsEnvironment().registerFont(font);
+                return font.deriveFont(size);
+            } catch (Exception e) {
+                e.printStackTrace();
+                return new Font("SansSerif", Font.BOLD, (int) size);
+            }
+        }
+
 }
