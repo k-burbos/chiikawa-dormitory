@@ -97,3 +97,6 @@ alongside the title above it.
 - Updated class diagram
 - Implemented the dialogue into admin from gamerunning.
 - Connected the filehandling to each and every one of Gamerunning.java - Gamerunning7.java.
+
+### November 29, 2026
+- Game now works with the dialogue of the Kawas.
