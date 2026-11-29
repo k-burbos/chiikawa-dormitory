@@ -174,6 +174,30 @@ public class GameRunning3 extends JFrame{
 //            System.out.println("User Pressed Cancel");
 //        } else {
 //            System.out.println("System Closed without selection");
+            String[] guests;
+            switch(selectedDialogue) {
+                case 0:
+                    guests = new String[]{"Momonga"};
+                    break;
+                case 1:
+                    guests = new String[]{"Momonga", "Furuhonya"};
+                    break;
+                default:
+                    guests = new String[]{"Chiikawa", "Hachiware", "Usagi", "Momonga"};
+                    break;
+            }
+
+            if(anyTenantAlreadyExists(guests)){
+                JOptionPane.showMessageDialog(
+                        this,
+                        "The Chiikawa/s already have a room. Your points have been deducted.",
+                        "Already Checked In",
+                        JOptionPane.PLAIN_MESSAGE
+                );
+                cardLayout.show(cardContainer, "NoScreen");
+                return;
+            }
+
             switch(selectedDialogue) {
                 case 0:
                     boolean checkedIn = Admin.checkInTenant(
@@ -252,6 +276,13 @@ public class GameRunning3 extends JFrame{
             if(button.isSelected()) return button.getText();
         }
         return null;
+    }
+
+    private boolean anyTenantAlreadyExists(String... names) {
+        for(String name : names) {
+            if(TenantCsvFileHandler.findTenantByName(name) != null) return true;
+        }
+        return false;
     }
 
     private Rectangle scaled(JComponent p, double x, double y, double w, double h){
@@ -359,17 +390,17 @@ public class GameRunning3 extends JFrame{
             case 0:
                 requestedRoom = "Single";
                 talk = "Mwehehe... give me one bedroom.";
-                transaction = "I want one bedroom for " + monthText + "!";
+                transaction = "I want one bedroom for " + monthText + "!" + paymentChosen;
                 break;
             case 1:
                 requestedRoom = "Double";
                 talk = "Heh, call me cute. I want two bedrooms, with the crab one.";
-                transaction = "I want two bedrooms for " + monthText + "!";
+                transaction = "I want two bedrooms for " + monthText + "!" + paymentChosen;
                 break;
             default:
                 requestedRoom = "Quad";
                 talk = "Hmph, I'll stay with the hamster, cat, and that ... bunny.";
-                transaction = "I want four bedrooms for " + monthText + "!";
+                transaction = "I want four bedrooms for " + monthText + "!" + paymentChosen;
                 break;
         }
 

@@ -182,6 +182,31 @@ public class GameRunning extends JFrame{
 //            System.out.println("User Pressed Cancel");
 //        } else {
 //            System.out.println("System Closed without selection");
+
+            String[] guests;
+            switch(selectedDialogue) {
+                case 0:
+                    guests = new String[]{"Chiikawa"};
+                    break;
+                case 1:
+                    guests = new String[]{"Chiikawa", "Hachiware"};
+                    break;
+                default:
+                    guests = new String[]{"Chiikawa", "Hachiware", "Usagi", "Rakko"};
+                    break;
+            }
+
+            if(anyTenantAlreadyExists(guests)){
+                JOptionPane.showMessageDialog(
+                        this,
+                        "The Chiikawa/s already have a room. Your points have been deducted.",
+                        "Already Checked In",
+                        JOptionPane.PLAIN_MESSAGE
+                );
+                cardLayout.show(cardContainer, "NoScreen");
+                return;
+            }
+
             switch(selectedDialogue) {
                 case 0:
                     boolean checkedIn = Admin.checkInTenant(
@@ -262,6 +287,13 @@ public class GameRunning extends JFrame{
             if(button.isSelected()) return button.getText();
         }
         return null;
+    }
+
+    private boolean anyTenantAlreadyExists(String... names) {
+        for(String name : names) {
+            if(TenantCsvFileHandler.findTenantByName(name) != null) return true;
+        }
+        return false;
     }
 
 
@@ -771,7 +803,6 @@ public class GameRunning extends JFrame{
                 } catch (Exception ex) {
                     throw new RuntimeException(ex);
                 }
-//                showTransactionDialog();
             }
         });
 

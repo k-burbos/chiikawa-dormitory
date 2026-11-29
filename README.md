@@ -100,3 +100,5 @@ alongside the title above it.
 
 ### November 29, 2026
 - Game now works with the dialogue of the Kawas.
+- Finished the error handling for the game
+- Added GameOver and further implemented the points system.
