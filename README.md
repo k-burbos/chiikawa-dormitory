@@ -102,3 +102,8 @@ alongside the title above it.
 - Game now works with the dialogue of the Kawas.
 - Finished the error handling for the game
 - Added GameOver and further implemented the points system.
+
+### November 30, 2026
+- Changed class 'Room' to be polymorphic.
+- Deleted the rates in GameRunnings, added them to Room instead to be cleaner.
+- Made the GameRunning into one, uses the Tenant arraylist to be cleaner.

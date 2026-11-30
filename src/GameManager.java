@@ -49,6 +49,11 @@ public class GameManager {
         else return 2;
     }
 
+    public static Room findRoom(String typeName) {
+        for(Room r : rooms) if(r.getTypeName().equals(typeName)) return r;
+        return null;
+    }
+
     public static void addTenants(Tenant t){
         tenants.add(t);
     }
@@ -81,17 +86,7 @@ public class GameManager {
     }
 
     private static JFrame pickScreen() throws Exception{
-//        return new GameRunning(tenants, rooms);   // Chiikawa
-        return switch (random.nextInt(7)) {
-            case 0 -> new GameRunning(tenants, rooms);   // Chiikawa
-            case 1 -> new GameRunning1(tenants, rooms);  // Hachiware
-            case 2 -> new GameRunning2(tenants, rooms);  // Usagi
-            case 3 -> new GameRunning3(tenants, rooms);  // Momonga
-            case 4 -> new GameRunning4(tenants, rooms);  // Furuhonya (crab)
-            case 5 -> new GameRunning5(tenants, rooms);  // Rakko
-            case 6 -> new GameRunning6(tenants, rooms);  // Shisa
-            default -> new GameRunning7(tenants, rooms); // Kurimanju
-        };
-
+        Tenant visitor = tenants.get(random.nextInt(tenants.size()));
+        return new GameRunning(visitor, tenants, rooms);
     }
 }

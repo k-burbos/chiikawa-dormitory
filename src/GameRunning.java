@@ -8,7 +8,6 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.io.InputStream; // need it for custom font
 import java.util.Enumeration;
-import java.util.InputMismatchException;
 import java.util.Random; // makes each request for a room different
 
 public class GameRunning extends JFrame{
@@ -39,14 +38,6 @@ public class GameRunning extends JFrame{
     private static final int GLIDE_MS = 700; // how fast the kawas r going up
     private static final int POPUP_DELAY_MS = 2000;
 
-    // Rates for the Dorms
-    private static final int SINGLE_BASE = 40;
-    private static final int SINGLE_MONTHLY = 70;
-    private static final int DOUBLE_BASE = 50;
-    private static final int DOUBLE_MONTHLY = 80;
-    private static final int QUAD_BASE = 80;
-    private static final int QUAD_MONTHLY = 120;
-
     private double spriteYFrac = SPRITE_END_Y;
     private boolean gliding = false;
     private long glideStart;
@@ -61,16 +52,21 @@ public class GameRunning extends JFrame{
     private String requestedRoom;
     private int requestedMonths;
     private int randomPaymentOption;
-    private int selectedDialogue;
+    private Tenant visitor; // the sprite
+    private ImageIcon askingSprite, sadSprite, happySprite;
 
     private ArrayList<Tenant> Chii;
     private ArrayList<Room> Rooms;
 
 
-    public GameRunning(ArrayList<Tenant> tenants, ArrayList<Room> rooms) throws Exception{
-        new Exception("GameRunning created").printStackTrace();
+    public GameRunning(Tenant visitor, ArrayList<Tenant> tenants, ArrayList<Room> rooms) throws Exception{
+        this.visitor = visitor;
         this.Chii = tenants;
         this.Rooms = rooms;
+
+        askingSprite = loadSprite("Asking");
+        sadSprite = loadSprite("Sad");
+        happySprite = loadSprite("Happy");
 
 
         cardLayout = new CardLayout();
@@ -97,22 +93,30 @@ public class GameRunning extends JFrame{
     }
 
     private void showTransactionDialog() throws Exception{
-        JRadioButton one = new JRadioButton("Single");
-        one.setActionCommand("Single");
-        JRadioButton two = new JRadioButton("Double");
-        two.setActionCommand("Double");
-        JRadioButton four = new JRadioButton("Quad");
-        four.setActionCommand("Quad");
         ButtonGroup bedrooms = new ButtonGroup();
-        bedrooms.add(one);
-        bedrooms.add(two);
-        bedrooms.add(four);
-
         JPanel panel = new JPanel(new GridLayout(0, 1));
         panel.add(new JLabel("Choose number of bedrooms:"));
-        panel.add(one);
-        panel.add(two);
-        panel.add(four);
+        for(Room r : GameManager.rooms) {
+            JRadioButton button = new JRadioButton(r.getTypeName());
+            bedrooms.add(button);
+            panel.add(button);
+        }
+//        JRadioButton one = new JRadioButton("Single");
+//        one.setActionCommand("Single");
+//        JRadioButton two = new JRadioButton("Double");
+//        two.setActionCommand("Double");
+//        JRadioButton four = new JRadioButton("Quad");
+//        four.setActionCommand("Quad");
+//        ButtonGroup bedrooms = new ButtonGroup();
+//        bedrooms.add(one);
+//        bedrooms.add(two);
+//        bedrooms.add(four);
+//
+//        JPanel panel = new JPanel(new GridLayout(0, 1));
+//        panel.add(new JLabel("Choose number of bedrooms:"));
+//        panel.add(one);
+//        panel.add(two);
+//        panel.add(four);
 
         panel.add(new JLabel("How many months?"));
         JTextField tf = new JTextField();
@@ -163,7 +167,7 @@ public class GameRunning extends JFrame{
             if(months != requestedMonths
                || !roomChoice.equals(requestedRoom)
                || !paymentChoice.equals(requestedPayment)) {
-                JOptionPane.showMessageDialog(this, "That is not what Chiikawa asked for. Try again!");
+                JOptionPane.showMessageDialog(this, "That is not what " + visitor.getName() + " asked for. Try again!");
                 tf.setText("");
                 bedrooms.clearSelection();
                 payments.clearSelection();
@@ -183,99 +187,28 @@ public class GameRunning extends JFrame{
 //        } else {
 //            System.out.println("System Closed without selection");
 
-            String[] guests;
-            switch(selectedDialogue) {
-                case 0:
-                    guests = new String[]{"Chiikawa"};
-                    break;
-                case 1:
-                    guests = new String[]{"Chiikawa", "Hachiware"};
-                    break;
-                default:
-                    guests = new String[]{"Chiikawa", "Hachiware", "Usagi", "Rakko"};
-                    break;
-            }
+            ArrayList<String> guests = new ArrayList<>();
+            guests.add(visitor.getName());
+            for(String roommate : visitor.getRoommates(requestedRoom)) guests.add(roommate);
 
-            if(anyTenantAlreadyExists(guests)){
+            if(anyTenantAlreadyExists(guests.toArray(new String[0]))) {
                 JOptionPane.showMessageDialog(
                         this,
                         "The Chiikawa/s already have a room. Your points have been deducted.",
                         "Already Checked In",
                         JOptionPane.PLAIN_MESSAGE
                 );
+                GameManager.setPoints(GameManager.getPoints() - 2000);
                 cardLayout.show(cardContainer, "NoScreen");
                 return;
             }
 
-            switch(selectedDialogue) {
-                case 0:
-                    boolean checkedIn = Admin.checkInTenant(
-                        this,
-                        "Chiikawa",
-                        roomChoice,
-                        months,
-                        getTotalRent(),
-                        paymentChoice
-                    );
-                    if(checkedIn) cardLayout.show(cardContainer, "ThankScreen");
-                    return;
-                case 1:
-                    boolean checkedIn1_1 = Admin.checkInTenant(
-                            this,
-                            "Chiikawa",
-                            roomChoice,
-                            months,
-                            getTotalRent(),
-                            paymentChoice
-                    );
-                    boolean checkedIn1_2 = Admin.checkInTenant(
-                            this,
-                            "Hachiware",
-                            roomChoice,
-                            months,
-                            getTotalRent(),
-                            paymentChoice
-                    );
-                    if(checkedIn1_1 && checkedIn1_2) cardLayout.show(cardContainer, "ThankScreen");
-                    break;
-                case 2:
-                    boolean checkedIn2_1 = Admin.checkInTenant(
-                            this,
-                            "Chiikawa",
-                            roomChoice,
-                            months,
-                            getTotalRent(),
-                            paymentChoice
-                    );
-                    boolean checkedIn2_2 = Admin.checkInTenant(
-                            this,
-                            "Hachiware",
-                            roomChoice,
-                            months,
-                            getTotalRent(),
-                            paymentChoice
-                    );
-                    boolean checkedIn2_3 = Admin.checkInTenant(
-                            this,
-                            "Usagi",
-                            roomChoice,
-                            months,
-                            getTotalRent(),
-                            paymentChoice
-                    );
-                    boolean checkedIn2_4 = Admin.checkInTenant(
-                            this,
-                            "Rakko",
-                            roomChoice,
-                            months,
-                            getTotalRent(),
-                            paymentChoice
-                    );
-                    if(checkedIn2_1 && checkedIn2_2 &&
-                    checkedIn2_3 && checkedIn2_4) cardLayout.show(cardContainer, "ThankScreen");
-                    break;
+            boolean allCheckedIn = true;
+            for(String name : guests) {
+                boolean ok = Admin.checkInTenant(this, name, roomChoice, months, getTotalRent(), paymentChoice);
+                if(!ok) allCheckedIn = false;
             }
-
+            if(allCheckedIn) cardLayout.show(cardContainer, "ThankScreen");
             return;
         }
     }
@@ -367,14 +300,7 @@ public class GameRunning extends JFrame{
     }
 
     private int getTotalRent(){
-        switch(requestedRoom) {
-            case "Single":
-                return SINGLE_BASE + SINGLE_MONTHLY * requestedMonths;
-            case "Double":
-                return DOUBLE_BASE + DOUBLE_MONTHLY * requestedMonths;
-            default:
-                return QUAD_BASE + QUAD_MONTHLY * requestedMonths;
-        }
+        return GameManager.findRoom(requestedRoom).getTotalRent(requestedMonths);
     }
 
     int chooseRandomPayment() {
@@ -385,49 +311,35 @@ public class GameRunning extends JFrame{
     }
 
     private void pickRandomRequest() {
-        requestedMonths = random.nextInt(6) + 1; // basically one month or six
+        requestedMonths = random.nextInt(6) + 1;
         String monthText = (requestedMonths == 1) ? "1 month" : requestedMonths + " months";
         randomPaymentOption = chooseRandomPayment();
-        String talk; // before they pick yes
-        String transaction; // what they say after you pick yes
-        String paymentChosen;
-        if(randomPaymentOption == 0) {
-            paymentChosen = " Mhm! I'll pay in cash!";
-        } else {
-            paymentChosen = " I'll pay online..!";
-        }
 
-        selectedDialogue = random.nextInt(3);
-        switch(selectedDialogue) { // randomizing room request
-            case 0:
-                requestedRoom = "Single";
-                talk = "Uuww... I'd like a room all to myself!";
-                transaction = "I want one bedroom for " + monthText + "! Uwa!" + paymentChosen;
-                Chii.add(GameManager.getTenant(0));
-                break;
-            case 1:
-                requestedRoom = "Double";
-                talk = "Uw.. I'd like to live with my bestfriend, Hachiware!";
-                transaction = "I want two bedrooms for " + monthText + "! Uwa!" + paymentChosen;
-                Chii.add(GameManager.getTenant(0));
-                Chii.add(GameManager.getTenant(1));
-                break;
-            default:
-                requestedRoom = "Quad";
-                talk = "I want to live with three of my friends, Usagi, Rakko and Hachiware!";
-                transaction = "I want four bedrooms for " + monthText + "! Uwa!" + paymentChosen;
-                Chii.add(GameManager.getTenant(0));
-                Chii.add(GameManager.getTenant(1));
-                Chii.add(GameManager.getTenant(2));
-                Chii.add(GameManager.getTenant(4));
-                break;
-        }
+        Room room = GameManager.rooms.get(random.nextInt(GameManager.rooms.size()));
+        requestedRoom = room.getTypeName();
+        String bedrooms = numberWord(room.getNoOfBed()) + (room.getNoOfBed() == 1 ? " bedroom" : " bedrooms");
 
-        lblTalk.setText(bubbleText(talk));
-        lblTransaction.setText(bubbleText(transaction));
-        lblRent.setText("Chiikawa has paid PHP " + getTotalRent() + " for rent.");
+        lblTalk.setText(bubbleText(visitor.getTalkLine(requestedRoom)));
+        lblTransaction.setText(bubbleText(visitor.getTransactionLine(bedrooms, monthText,randomPaymentOption == 1)));
+        lblYes.setText(bubbleText(visitor.getYesLine()));
+        lblNo.setText(bubbleText(visitor.getNoLine()));
+        lblThank.setText(bubbleText(visitor.getThankLine()));
+        lblRent.setText(visitor.getName() + " has paid PHP " + getTotalRent() + " for rent.");
     }
 
+    private ImageIcon loadSprite(String mood) {
+        URL url = getClass().getResource("/Images/ChiikawasSprites/chiikawa" + mood + "_" + visitor.getSpriteNumber() + ".png");
+        return (url != null) ? new ImageIcon(url) : null;
+    }
+
+    private String numberWord(int n) {
+        switch (n) {
+            case 1: return "one";
+            case 2: return "two";
+            case 4: return "four";
+            default: return String.valueOf(n);
+        }
+    }
     private Font loadBakso() { // allows me to use the new font, used this in startScreen too
         try (InputStream is = getClass().getResourceAsStream("/Fonts/BaksoSapi.otf")) {
             if(is == null) throw new Exception("Font file not found");
@@ -521,15 +433,6 @@ public class GameRunning extends JFrame{
 
         URL computerUrl = getClass().getResource("/Images/Elements/bsComputer.png");
         ImageIcon computerIcon = (computerUrl != null) ? new ImageIcon(computerUrl) : null;
-
-        URL spriteA = getClass().getResource("/Images/ChiikawasSprites/chiikawaAsking_1.png");
-        ImageIcon askingSprite = (spriteA != null) ? new ImageIcon(spriteA) : null;
-
-        URL spriteS = getClass().getResource("/Images/ChiikawasSprites/chiikawaSad_1.png");
-        ImageIcon sadSprite = (spriteS != null) ? new ImageIcon(spriteS) : null;
-
-        URL spriteH = getClass().getResource("/Images/ChiikawasSprites/chiikawaHappy_1.png");
-        ImageIcon happySprite = (spriteH != null) ? new ImageIcon(spriteH) : null;
 
         URL chatHead = getClass().getResource("/Images/Elements/bsChatHead.png");
         ImageIcon chatHeadIcon = (chatHead != null) ? new ImageIcon(chatHead) : null;
@@ -714,7 +617,7 @@ public class GameRunning extends JFrame{
         optnYes.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                if(GameManager.rooms.get(GameManager.getRoom(requestedRoom)).getTenantSize() != 0){
+                if(GameManager.findRoom(requestedRoom).getTenantSize() != 0){
                     GameManager.setPoints(GameManager.getPoints() - 2000);
 //
 //                    JPanel roomOccupied = new JPanel();
