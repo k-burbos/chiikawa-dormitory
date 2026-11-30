@@ -391,29 +391,327 @@ public class GameRunning extends JFrame{
         JLabel lblShowRecordsLocal = new JLabel("Show Records");
         lblShowRecordsLocal.setFont(bakso.deriveFont(Font.PLAIN, 24f));
         lblShowRecordsLocal.setForeground(Color.BLACK);
+        lblShowRecordsLocal.setCursor(
+                Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+        );
         panel.add(lblShowRecordsLocal);
 
         JLabel lblShowRoomsLocal = new JLabel("Show Rooms");
         lblShowRoomsLocal.setFont(bakso.deriveFont(Font.PLAIN, 24f));
         lblShowRoomsLocal.setForeground(Color.BLACK);
+        lblShowRoomsLocal.setCursor(
+                Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+        );
         panel.add(lblShowRoomsLocal);
 
-        // Set initial bounds
-        lblOptionsLocal.setBounds(scaled(panel, 0.20, 0.46, 0.09, 0.04));
-        lblShowRecordsLocal.setBounds(scaled(panel, 0.19, 0.52, 0.23, 0.06));
-        lblShowRoomsLocal.setBounds(scaled(panel, 0.19, 0.59, 0.23, 0.06));
+        // Opens the records popup when "Show Records" is clicked.
+        lblShowRecordsLocal.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                showRecordsDialog();
+            }
+        });
 
-        // Update bounds on resizes
+        // Opens the existing RoomsScreen when "Show Rooms" is clicked.
+        lblShowRoomsLocal.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                RoomsScreen roomsScreen = new RoomsScreen();
+                roomsScreen.setLocationRelativeTo(GameRunning.this);
+                roomsScreen.setVisible(true);
+            }
+        });
+
+        // Initial positions.
+        lblOptionsLocal.setBounds(
+                scaled(panel, 0.20, 0.46, 0.09, 0.04)
+        );
+        lblShowRecordsLocal.setBounds(
+                scaled(panel, 0.19, 0.52, 0.23, 0.06)
+        );
+        lblShowRoomsLocal.setBounds(
+                scaled(panel, 0.19, 0.59, 0.23, 0.06)
+        );
+
+        // Update positions when the window size changes.
         panel.addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) {
-                lblOptionsLocal.setBounds(scaled(panel, 0.20, 0.46, 0.09, 0.04));
-                lblShowRecordsLocal.setBounds(scaled(panel, 0.19, 0.52, 0.23, 0.06));
-                lblShowRoomsLocal.setBounds(scaled(panel, 0.19, 0.59, 0.23, 0.06));
+                lblOptionsLocal.setBounds(
+                        scaled(panel, 0.20, 0.46, 0.09, 0.04)
+                );
+                lblShowRecordsLocal.setBounds(
+                        scaled(panel, 0.19, 0.52, 0.23, 0.06)
+                );
+                lblShowRoomsLocal.setBounds(
+                        scaled(panel, 0.19, 0.59, 0.23, 0.06)
+                );
             }
         });
     }
 
+    private void showRecordsDialog() {
+        try {
+            java.util.List<Tenant> tenants =
+                    TenantCsvFileHandler.loadTenants();
+
+            java.util.List<TenantCsvFileHandler.TransactionEntry>
+                    transactions =
+                    TenantCsvFileHandler.loadTransactions();
+
+            Object[][] tenantRows =
+                    new Object[Math.max(tenants.size(), 1)][4];
+
+            if (tenants.isEmpty()) {
+                tenantRows[0] = new Object[]{
+                        "No current tenants",
+                        "-",
+                        "-",
+                        "-"
+                };
+            } else {
+                for (int index = 0; index < tenants.size(); index++) {
+                    Tenant tenant = tenants.get(index);
+
+                    tenantRows[index] = new Object[]{
+                            tenant.getName(),
+
+                            tenant.getNumberOfBeds()
+                                    + (tenant.getNumberOfBeds() == 1
+                                    ? " bed"
+                                    : " beds"),
+
+                            tenant.getMonthsLeft()
+                                    + (tenant.getMonthsLeft() == 1
+                                    ? " month"
+                                    : " months"),
+
+                            String.format(
+                                    "PHP %.2f",
+                                    tenant.getBill()
+                            )
+                    };
+                }
+            }
+
+            Object[][] transactionRows =
+                    new Object[Math.max(transactions.size(), 1)][6];
+
+            if (transactions.isEmpty()) {
+                transactionRows[0] = new Object[]{
+                        "No transactions yet",
+                        "-",
+                        "-",
+                        "-",
+                        "-",
+                        "-"
+                };
+            } else {
+                for (
+                        int index = 0;
+                        index < transactions.size();
+                        index++
+                ) {
+                    TenantCsvFileHandler.TransactionEntry transaction =
+                            transactions.get(index);
+
+                    transactionRows[index] = new Object[]{
+                            transaction.getTenantName(),
+
+                            transaction.getNumberOfBeds()
+                                    + (transaction.getNumberOfBeds() == 1
+                                    ? " bed"
+                                    : " beds"),
+
+                            transaction.getMonthsLeft()
+                                    + (transaction.getMonthsLeft() == 1
+                                    ? " month"
+                                    : " months"),
+
+                            String.format(
+                                    "PHP %.2f",
+                                    transaction.getAmount()
+                            ),
+
+                            transaction.getPaymentMethod(),
+
+                            transaction.getDateTime()
+                                    .toString()
+                                    .replace('T', ' ')
+                    };
+                }
+            }
+
+            JTable tenantTable = createRecordsTable(
+                    tenantRows,
+                    new String[]{
+                            "Tenant",
+                            "Room",
+                            "Stay Left",
+                            "Balance"
+                    }
+            );
+
+            JTable transactionTable = createRecordsTable(
+                    transactionRows,
+                    new String[]{
+                            "Tenant",
+                            "Room",
+                            "Stay",
+                            "Amount",
+                            "Payment",
+                            "Date"
+                    }
+            );
+
+
+            JTabbedPane tabs = new JTabbedPane();
+
+            tabs.setFont(
+                    bakso.deriveFont(Font.PLAIN, 18f)
+            );
+
+            tabs.addTab(
+                    "Current Tenants (" + tenants.size() + ")",
+                    createRecordsPanel(
+                            tenantTable,
+                            "Tenants currently staying in the dormitory"
+                    )
+            );
+
+            tabs.addTab(
+                    "Transactions (" + transactions.size() + ")",
+                    createRecordsPanel(
+                            transactionTable,
+                            "Complete rent payment history"
+                    )
+            );
+
+            tabs.setPreferredSize(
+                    new Dimension(950, 520)
+            );
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    tabs,
+                    "Dormitory Records",
+                    JOptionPane.PLAIN_MESSAGE
+            );
+        } catch (RuntimeException exception) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Could not load the records: "
+                            + exception.getMessage(),
+                    "Records Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private JTable createRecordsTable(
+            Object[][] rows,
+            String[] columns
+    ) {
+        JTable table = new JTable(
+                new javax.swing.table.DefaultTableModel(
+                        rows,
+                        columns
+                ) {
+                    @Override
+                    public boolean isCellEditable(
+                            int row,
+                            int column
+                    ) {
+                        return false;
+                    }
+                }
+        );
+
+        table.setFont(
+                new Font(
+                        "SansSerif",
+                        Font.PLAIN,
+                        16
+                )
+        );
+
+        table.getTableHeader().setFont(
+                new Font(
+                        "SansSerif",
+                        Font.BOLD,
+                        16
+                )
+        );
+
+        table.setRowHeight(32);
+        table.setShowVerticalLines(false);
+        table.setGridColor(new Color(0xE6DDD3));
+
+        table.setSelectionMode(
+                ListSelectionModel.SINGLE_SELECTION
+        );
+
+        table.setFillsViewportHeight(true);
+
+        table.getTableHeader()
+                .setReorderingAllowed(false);
+
+        return table;
+    }
+
+    private JPanel createRecordsPanel(
+            JTable table,
+            String description
+    ) {
+        JPanel panel = new JPanel(
+                new BorderLayout(0, 12)
+        );
+
+        panel.setBorder(
+                BorderFactory.createEmptyBorder(
+                        16,
+                        12,
+                        12,
+                        12
+                )
+        );
+
+        JLabel descriptionLabel =
+                new JLabel(description);
+
+        descriptionLabel.setFont(
+                new Font(
+                        "SansSerif",
+                        Font.PLAIN,
+                        15
+                )
+        );
+
+        descriptionLabel.setForeground(
+                new Color(0x6B5A4D)
+        );
+
+        JScrollPane scrollPane =
+                new JScrollPane(table);
+
+        scrollPane.setBorder(
+                BorderFactory.createLineBorder(
+                        new Color(0xD7C7B8)
+                )
+        );
+
+        panel.add(
+                descriptionLabel,
+                BorderLayout.NORTH
+        );
+
+        panel.add(
+                scrollPane,
+                BorderLayout.CENTER
+        );
+
+        return panel;
+    }
 
     private boolean onX(JPanel p, MouseEvent e){
         return xBtnBounds(p).contains(e.getPoint());

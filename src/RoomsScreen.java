@@ -6,6 +6,8 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.InputStream;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 
 public class RoomsScreen extends JFrame {
     private Font bakso;
@@ -20,16 +22,20 @@ public class RoomsScreen extends JFrame {
     private static final double BOX_H = 0.21;
     private static final double[] BOX_Y = {0.1, 0.35, 0.6};
     private static final String[] BOX_CARDS = {"RoomInfo1", "RoomInfo2", "RoomInfo3"};
+    private static final int[] ROOM_BEDS = {1, 2, 4};
+    private static final String[] ROOM_TYPES = {"Single", "Double", "Quad"};
 
     private ImageIcon computerIcon;
     private ImageIcon greyBGIcon;
-    private ImageIcon spriteIcon;
     private ImageIcon greyCircleIcon;
     private ImageIcon greyRectangleIcon;
+    private final ImageIcon[] roomBookerIcons = new ImageIcon[3];
+    private final List<List<Tenant>> tenantsByRoom = new ArrayList<>();
 
     public RoomsScreen() {
         bakso = loadBakso();
         loadImages();
+        loadRoomTenants();
 
         cardLayout = new CardLayout();
         container = new JPanel(cardLayout);
@@ -41,9 +47,38 @@ public class RoomsScreen extends JFrame {
         RoomInfo2 = createInfoPanel();
         RoomInfo3 = createInfoPanel();
 
-        showRoomDetails(RoomInfo1, 1, "2 Months", "Chiikawa", new String[]{"Chiikawa", "Hachiware"});
-        showRoomDetails(RoomInfo2, 2, "3 Months", "Usagi", new String[]{"Usagi", "Momonga", "Rakko"});
-        showRoomDetails(RoomInfo3, 3, "1 Month", "Rakko", new String[]{"Rakko"});
+        showRoomDetails(RoomInfo1, 1, ROOM_TYPES[0], tenantsByRoom.get(0));
+        showRoomDetails(RoomInfo2, 2, ROOM_TYPES[1], tenantsByRoom.get(1));
+        showRoomDetails(RoomInfo3, 3, ROOM_TYPES[2], tenantsByRoom.get(2));
+
+        addBackButton(
+                roomsScreen,
+                this::dispose
+        );
+
+        addBackButton(
+                RoomInfo1,
+                () -> cardLayout.show(
+                        container,
+                        "RoomScreen"
+                )
+        );
+
+        addBackButton(
+                RoomInfo2,
+                () -> cardLayout.show(
+                        container,
+                        "RoomScreen"
+                )
+        );
+
+        addBackButton(
+                RoomInfo3,
+                () -> cardLayout.show(
+                        container,
+                        "RoomScreen"
+                )
+        );
 
         container.add(roomsScreen, "RoomScreen");
         container.add(RoomInfo1, "RoomInfo1");
@@ -66,10 +101,75 @@ public class RoomsScreen extends JFrame {
             }
         });
 
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setSize(1920, 1080);
         setResizable(false);
         setTitle("Chiikawa Dormitory");
+    }
+
+    private void addBackButton(
+            JPanel panel,
+            Runnable action
+    ) {
+        JButton backButton = new JButton("BACK");
+
+        backButton.setFont(
+                bakso.deriveFont(
+                        Font.PLAIN,
+                        20f
+                )
+        );
+
+        backButton.setForeground(
+                new Color(0x442B1B)
+        );
+
+        backButton.setBackground(
+                new Color(0xF4E8D8)
+        );
+
+        backButton.setFocusPainted(false);
+
+        backButton.setCursor(
+                Cursor.getPredefinedCursor(
+                        Cursor.HAND_CURSOR
+                )
+        );
+
+        backButton.addActionListener(
+                e -> action.run()
+        );
+
+        panel.add(backButton);
+
+        backButton.setBounds(
+                scaled(
+                        panel,
+                        0.03,
+                        0.03,
+                        0.11,
+                        0.06
+                )
+        );
+
+        panel.addComponentListener(
+                new ComponentAdapter() {
+                    @Override
+                    public void componentResized(
+                            ComponentEvent e
+                    ) {
+                        backButton.setBounds(
+                                scaled(
+                                        panel,
+                                        0.03,
+                                        0.03,
+                                        0.11,
+                                        0.06
+                                )
+                        );
+                    }
+                }
+        );
     }
 
     private Rectangle scaled(JComponent p, double x, double y, double w, double h){
@@ -97,9 +197,6 @@ public class RoomsScreen extends JFrame {
     }
 
     private void loadImages() {
-        URL sprite = getClass().getResource("/Images/ChiikawasSprites/chiikawaHappy_1.png");
-        spriteIcon = (sprite != null) ? new ImageIcon(sprite) : null;
-
         URL computerUrl = getClass().getResource("/Images/Backgrounds/computerBG.png");
         computerIcon = (computerUrl != null) ? new ImageIcon(computerUrl) : null;
 
@@ -113,6 +210,92 @@ public class RoomsScreen extends JFrame {
         greyRectangleIcon = (greyRectangle != null) ? new ImageIcon(greyRectangle) : null;
     }
 
+    private void loadRoomTenants() {
+        tenantsByRoom.clear();
+        for (int i = 0; i < ROOM_BEDS.length; i++) {
+            tenantsByRoom.add(new ArrayList<>());
+            roomBookerIcons[i] = null;
+        }
+
+        List<Tenant> allTenants;
+        try {
+            allTenants = TenantCsvFileHandler.loadTenants();
+        } catch (RuntimeException e) {
+            allTenants = new ArrayList<>();
+        }
+
+        for (Tenant tenant : allTenants) {
+            int roomIndex = roomIndexForBeds(tenant.getNumberOfBeds());
+            if (roomIndex >= 0) {
+                tenantsByRoom.get(roomIndex).add(tenant);
+            }
+        }
+
+        for (int i = 0; i < ROOM_BEDS.length; i++) {
+            List<Tenant> occupants = tenantsByRoom.get(i);
+            if (!occupants.isEmpty()) {
+                roomBookerIcons[i] = loadTenantSprite(occupants.get(0).getName());
+            }
+        }
+    }
+
+    private int roomIndexForBeds(int beds) {
+        for (int i = 0; i < ROOM_BEDS.length; i++) {
+            if (ROOM_BEDS[i] == beds) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private ImageIcon loadTenantSprite(String tenantName) {
+        if (tenantName == null || tenantName.trim().isEmpty()) {
+            return null;
+        }
+        int spriteNumber = spriteNumberForName(tenantName);
+        URL sprite = getClass().getResource(
+                "/Images/ChiikawasSprites/chiikawaHappy_" + spriteNumber + ".png"
+        );
+        return (sprite != null) ? new ImageIcon(sprite) : null;
+    }
+
+    private int spriteNumberForName(String tenantName) {
+        Tenant matched = new ChiikawaFactory().createChiikawa(tenantName.trim());
+        if (matched != null) {
+            return matched.getSpriteNumber();
+        }
+        switch (tenantName.trim().toLowerCase()) {
+            case "chiikawa": return 1;
+            case "hachiware": return 2;
+            case "usagi": return 3;
+            case "momonga": return 4;
+            case "furuhonya": return 5;
+            case "rakko": return 6;
+            case "shisa": return 7;
+            case "kurimanju": return 8;
+            default: return 1;
+        }
+    }
+
+    private String formatStay(int monthsLeft) {
+        if (monthsLeft <= 0) {
+            return "Last Day";
+        }
+        return monthsLeft + (monthsLeft == 1 ? " Month" : " Months");
+    }
+
+    private String formatRoommatesSummary(List<Tenant> occupants) {
+        if (occupants.size() <= 1) {
+            return "None";
+        }
+        if (occupants.size() == 2) {
+            return occupants.get(1).getName();
+        }
+        return occupants.get(1).getName() + " +" + (occupants.size() - 2) + " more";
+    }
+
+
+
     private JPanel createRoomsPanel() {
         return new JPanel() {
             @Override
@@ -125,9 +308,10 @@ public class RoomsScreen extends JFrame {
                 drawImage(g, greyCircleIcon, this, 0.143, 0.1, 0.12, 0.21);
                 drawImage(g, greyCircleIcon, this, 0.143, 0.35, 0.12, 0.21);
                 drawImage(g, greyCircleIcon, this, 0.143, 0.6, 0.12, 0.21);
-                drawImage(g, spriteIcon, this, 0.143, 0.1, 0.12, 0.21);
-                drawImage(g, spriteIcon, this, 0.143, 0.35, 0.12, 0.21);
-                drawImage(g, spriteIcon, this, 0.143, 0.6, 0.12, 0.21);
+                drawImage(g, roomBookerIcons[0], this, 0.143, 0.1, 0.12, 0.21);
+                drawImage(g, roomBookerIcons[1], this, 0.143, 0.35, 0.12, 0.21);
+                drawImage(g, roomBookerIcons[2], this, 0.143, 0.6, 0.12, 0.21);
+
             }
         };
     }
@@ -144,10 +328,15 @@ public class RoomsScreen extends JFrame {
         };
     }
 
-    private void showRoomDetails(JPanel panel, int roomNumber, String stay, String booker, String[] roommates) {
+    private void showRoomDetails(JPanel panel, int roomNumber, String roomType, List<Tenant> occupants) {
         panel.setLayout(null);
 
-        JLabel title = new JLabel("ROOM " + roomNumber);
+        boolean occupied = !occupants.isEmpty();
+        String booker = occupied ? occupants.get(0).getName() : "Vacant";
+        String stay = occupied ? formatStay(occupants.get(0).getMonthsLeft()) : "None";
+        ImageIcon bookerSprite = occupied ? loadTenantSprite(booker) : null;
+
+        JLabel title = new JLabel("ROOM " + roomNumber + " (" + roomType + ")");
         title.setFont(bakso.deriveFont(Font.PLAIN, 35f));
         title.setForeground(new Color(0x442B1B));
         panel.add(title);
@@ -161,7 +350,7 @@ public class RoomsScreen extends JFrame {
         bookerLbl.setFont(bakso.deriveFont(Font.PLAIN, 30f));
         bookerLbl.setForeground(new Color(0x442B1B));
         panel.add(bookerLbl);
-        JLabel bookerIcon = new JLabel(scaledSprite(150));
+        JLabel bookerIcon = new JLabel(scaledSprite(bookerSprite, 150));
         panel.add(bookerIcon);
 
         JLabel roommatesLbl = new JLabel("Roommates:");
@@ -169,146 +358,119 @@ public class RoomsScreen extends JFrame {
         roommatesLbl.setForeground(new Color(0x442B1B));
         panel.add(roommatesLbl);
 
-        // The list that scrolls
         JPanel list = new JPanel();
         list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
         list.setBackground(Color.WHITE);
-        for (String name : roommates) {
-            JLabel row = new JLabel(name, scaledSprite(140), SwingConstants.LEFT);
-            row.setFont(bakso.deriveFont(Font.PLAIN, 30f));
-            row.setForeground(new Color(0x442B1B));
-            row.setIconTextGap(30);                            // space between sprite and name
-            row.setAlignmentX(Component.LEFT_ALIGNMENT);       // line rows up on the left edge
-            row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 160)); // fixed row height so rows don't squash
-            row.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
-            list.add(row);
+        if (!occupied) {
+            JLabel emptyRow = new JLabel("No tenants in this room.");
+            emptyRow.setFont(bakso.deriveFont(Font.PLAIN, 26f));
+            emptyRow.setForeground(new Color(0x6B5A4D));
+            emptyRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+            emptyRow.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+            list.add(emptyRow);
+        } else {
+            for (Tenant tenant : occupants) {
+                ImageIcon tenantSprite = loadTenantSprite(tenant.getName());
+                JLabel row = new JLabel(
+                        tenant.getName() + " (" + formatStay(tenant.getMonthsLeft()) + ")",
+                        scaledSprite(tenantSprite, 140),
+                        SwingConstants.LEFT
+                );
+                row.setFont(bakso.deriveFont(Font.PLAIN, 30f));
+                row.setForeground(new Color(0x442B1B));
+                row.setIconTextGap(30);
+                row.setAlignmentX(Component.LEFT_ALIGNMENT);
+                row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 160));
+                row.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+                list.add(row);
+            }
         }
 
-        // Wrap the list in a scroll pane so extra roommates can be scrolled to
         JScrollPane scroll = new JScrollPane(list,
-                ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS,   // always show the scrollbar
-                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER); // no sideways scrolling
-        scroll.setBorder(BorderFactory.createEmptyBorder());     // no border around the box
-        scroll.getViewport().setBackground(Color.WHITE);         // white area behind the rows
-        scroll.getVerticalScrollBar().setUnitIncrement(16);      // scroll speed per mouse-wheel tick
+                ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS,
+                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.setBorder(BorderFactory.createEmptyBorder());
+        scroll.getViewport().setBackground(Color.WHITE);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
         panel.add(scroll);
 
         panel.addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) {
-                title.setBounds(scaled(panel, 0.18, 0.05, 0.58, 0.21));
+                title.setBounds(scaled(panel, 0.18, 0.05, 0.64, 0.21));
                 bookerIcon.setBounds(scaled(panel, 0.18, 0.165, 0.08, 0.2));
-                bookerLbl.setBounds(scaled(panel, 0.3, 0.20, 0.6, 0.1));
-                stayLbl.setBounds(scaled(panel, 0.18, 0.35, 0.7, 0.1));
+                bookerLbl.setBounds(scaled(panel, occupied ? 0.3 : 0.18, 0.20, occupied ? 0.52 : 0.64, 0.1));
+                stayLbl.setBounds(scaled(panel, 0.18, 0.35, 0.64, 0.1));
                 roommatesLbl.setBounds(scaled(panel, 0.18, 0.44, 0.6, 0.08));
                 scroll.setBounds(scaled(panel, 0.2, 0.55, 0.6, 0.2));
             }
         });
     }
 
-    private Icon scaledSprite(int size) {
-        if (spriteIcon == null) return null;
-        return new ImageIcon(spriteIcon.getImage().getScaledInstance(size, size, Image.SCALE_SMOOTH));
+    private Icon scaledSprite(ImageIcon icon, int size) {
+        if (icon == null) return null;
+        return new ImageIcon(icon.getImage().getScaledInstance(size, size, Image.SCALE_SMOOTH));
     }
 
     private void showRoomScreen(JPanel panel) {
         panel.setLayout(null);
 
-        JLabel Room1 = new JLabel("ROOM 1");
-        Room1.setFont(bakso.deriveFont(Font.PLAIN, 30f));
-        Room1.setForeground(new Color(0x442B1B));
-        panel.add(Room1);
+        JLabel[] roomLabels = new JLabel[3];
+        JLabel[] stayLabels = new JLabel[3];
+        JLabel[] bookerLabels = new JLabel[3];
+        JLabel[] roommatesLabels = new JLabel[3];
+        JLabel[] detailLabels = new JLabel[3];
 
-        JLabel Room2 = new JLabel("ROOM 2");
-        Room2.setFont(bakso.deriveFont(Font.PLAIN, 30f));
-        Room2.setForeground(new Color(0x442B1B));
-        panel.add(Room2);
+        for (int i = 0; i < 3; i++) {
+            List<Tenant> occupants = tenantsByRoom.get(i);
+            boolean occupied = !occupants.isEmpty();
 
-        JLabel Room3 = new JLabel("ROOM 3");
-        Room3.setFont(bakso.deriveFont(Font.PLAIN, 30f));
-        Room3.setForeground(new Color(0x442B1B));
-        panel.add(Room3);
+            roomLabels[i] = new JLabel("ROOM " + (i + 1) + " (" + ROOM_TYPES[i] + ")");
+            roomLabels[i].setFont(bakso.deriveFont(Font.PLAIN, 28f));
+            roomLabels[i].setForeground(new Color(0x442B1B));
+            panel.add(roomLabels[i]);
 
-        JLabel stayDuration1 = new JLabel("Stay Duration: 2 Months");
-        stayDuration1.setFont(bakso.deriveFont(Font.PLAIN, 30f));
-        stayDuration1.setForeground(new Color(0x442B1B));
-        panel.add(stayDuration1);
+            String stayText = occupied
+                    ? "Stay Duration: " + formatStay(occupants.get(0).getMonthsLeft())
+                    : "Stay Duration: None";
+            stayLabels[i] = new JLabel(stayText);
+            stayLabels[i].setFont(bakso.deriveFont(Font.PLAIN, 28f));
+            stayLabels[i].setForeground(new Color(0x442B1B));
+            panel.add(stayLabels[i]);
 
-        JLabel stayDuration2 = new JLabel("Stay Duration: 2 Months");
-        stayDuration2.setFont(bakso.deriveFont(Font.PLAIN, 30f));
-        stayDuration2.setForeground(new Color(0x442B1B));
-        panel.add(stayDuration2);
+            String bookerText = occupied
+                    ? "Booker: " + occupants.get(0).getName()
+                    : "Booker: Vacant";
+            bookerLabels[i] = new JLabel(bookerText);
+            bookerLabels[i].setFont(bakso.deriveFont(Font.PLAIN, 28f));
+            bookerLabels[i].setForeground(new Color(0x442B1B));
+            panel.add(bookerLabels[i]);
 
-        JLabel stayDuration3 = new JLabel("Stay Duration: 2 Months");
-        stayDuration3.setFont(bakso.deriveFont(Font.PLAIN, 30f));
-        stayDuration3.setForeground(new Color(0x442B1B));
-        panel.add(stayDuration3);
+            String roommatesText = "Roommates: " + formatRoommatesSummary(occupants);
+            roommatesLabels[i] = new JLabel(roommatesText);
+            roommatesLabels[i].setFont(bakso.deriveFont(Font.PLAIN, 28f));
+            roommatesLabels[i].setForeground(new Color(0x442B1B));
+            panel.add(roommatesLabels[i]);
 
-        JLabel booker1 = new JLabel("Booker: Chiikawa");
-        booker1.setFont(bakso.deriveFont(Font.PLAIN, 30f));
-        booker1.setForeground(new Color(0x442B1B));
-        panel.add(booker1);
-
-        JLabel booker2 = new JLabel("Booker: Chiikawa");
-        booker2.setFont(bakso.deriveFont(Font.PLAIN, 30f));
-        booker2.setForeground(new Color(0x442B1B));
-        panel.add(booker2);
-
-        JLabel booker3 = new JLabel("Booker: Chiikawa");
-        booker3.setFont(bakso.deriveFont(Font.PLAIN, 30f));
-        booker3.setForeground(new Color(0x442B1B));
-        panel.add(booker3);
-
-        JLabel roomates1 = new JLabel("Roomates:...");
-        roomates1.setFont(bakso.deriveFont(Font.PLAIN, 30f));
-        roomates1.setForeground(new Color(0x442B1B));
-        panel.add(roomates1);
-
-        JLabel roomates2 = new JLabel("Roomates:...");
-        roomates2.setFont(bakso.deriveFont(Font.PLAIN, 30f));
-        roomates2.setForeground(new Color(0x442B1B));
-        panel.add(roomates2);
-
-        JLabel roomates3 = new JLabel("Roomates:...");
-        roomates3.setFont(bakso.deriveFont(Font.PLAIN, 30f));
-        roomates3.setForeground(new Color(0x442B1B));
-        panel.add(roomates3);
-
-        JLabel seeDetails1 = new JLabel("Click here for more details");
-        seeDetails1.setFont(bakso.deriveFont(Font.PLAIN, 20f));
-        seeDetails1.setForeground(new Color(0x442B1B));
-        panel.add(seeDetails1);
-
-        JLabel seeDetails2 = new JLabel("Click here for more details");
-        seeDetails2.setFont(bakso.deriveFont(Font.PLAIN, 20f));
-        seeDetails2.setForeground(new Color(0x442B1B));
-        panel.add(seeDetails2);
-
-        JLabel seeDetails3 = new JLabel("Click here for more details");
-        seeDetails3.setFont(bakso.deriveFont(Font.PLAIN, 20f));
-        seeDetails3.setForeground(new Color(0x442B1B));
-        panel.add(seeDetails3);
-
-
-        // Update bounds on resizes
+            detailLabels[i] = new JLabel(
+                    occupied ? "Click here for more details" : "Room is vacant",
+                    SwingConstants.RIGHT
+            );
+            detailLabels[i].setFont(bakso.deriveFont(Font.PLAIN, 20f));
+            detailLabels[i].setForeground(new Color(0x442B1B));
+            panel.add(detailLabels[i]);
+        }
         panel.addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) {
-                Room1.setBounds(scaled(panel, 0.28, 0.05, 0.58, 0.21));
-                Room2.setBounds(scaled(panel, 0.28, 0.30, 0.58, 0.21));
-                Room3.setBounds(scaled(panel, 0.28, 0.55, 0.58, 0.21));
-                stayDuration1.setBounds(scaled(panel, 0.58, 0.05, 0.58, 0.21));
-                stayDuration2.setBounds(scaled(panel, 0.58, 0.30, 0.58, 0.21));
-                stayDuration3.setBounds(scaled(panel, 0.58, 0.55, 0.58, 0.21));
-                booker1.setBounds(scaled(panel, 0.28, 0.13, 0.58, 0.21));
-                booker2.setBounds(scaled(panel, 0.28, 0.38, 0.58, 0.21));
-                booker3.setBounds(scaled(panel, 0.28, 0.63, 0.58, 0.21));
-                roomates1.setBounds(scaled(panel, 0.58, 0.13, 0.58, 0.21));
-                roomates2.setBounds(scaled(panel, 0.58, 0.38, 0.58, 0.21));
-                roomates3.setBounds(scaled(panel, 0.58, 0.63, 0.58, 0.21));
-                seeDetails1.setBounds(scaled(panel, 0.65, 0.19, 0.58, 0.21));
-                seeDetails2.setBounds(scaled(panel, 0.65, 0.44, 0.58, 0.21));
-                seeDetails3.setBounds(scaled(panel, 0.65, 0.69, 0.58, 0.21));
+                for (int i = 0; i < 3; i++) {
+                    double yOffset = i * 0.25;
+                    roomLabels[i].setBounds(scaled(panel, 0.28, 0.05 + yOffset, 0.23, 0.21));
+                    stayLabels[i].setBounds(scaled(panel, 0.52, 0.05 + yOffset, 0.31, 0.21));
+                    bookerLabels[i].setBounds(scaled(panel, 0.28, 0.13 + yOffset, 0.23, 0.21));
+                    roommatesLabels[i].setBounds(scaled(panel, 0.52, 0.13 + yOffset, 0.31, 0.21));
+                    detailLabels[i].setBounds(scaled(panel, 0.52, 0.19 + yOffset, 0.31, 0.21));
+                }
             }
         });
     }

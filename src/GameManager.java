@@ -65,26 +65,53 @@ public class GameManager {
 
     private static void openNextScreen() {
         if (!running) return;
-        try{
+
+        if (points < 0) {
+            showGameOver();
+            return;
+        }
+
+        try {
             JFrame screen = pickScreen();
+
             screen.addWindowListener(new WindowAdapter() {
                 @Override
-                public void windowClosed(WindowEvent e) { // basically if the gamescreen ends, load another
+                public void windowClosed(WindowEvent e) {
                     openNextScreen();
                 }
             });
 
             screen.setVisible(true);
-        } catch (Exception e){
-//            if(points < 0){
-//                JOptionPane gameOver = new JOptionPane();
-//                // add some stuff here for the game over screen
-//            }
-//            return;
+        } catch (Exception e) {
         }
+
         System.out.println(String.format("Points: %d", points));
     }
 
+    private static void showGameOver() {
+        try {
+            TenantCsvFileHandler.resetFiles();
+            points = 0;
+
+            JOptionPane.showMessageDialog(
+                    null,
+                    "Game Over!\nTenant and transaction records were cleared "
+                            + "for a new game.",
+                    "Game Over",
+                    JOptionPane.PLAIN_MESSAGE
+            );
+
+            new startScreen().setVisible(true);
+        } catch (RuntimeException exception) {
+            JOptionPane.showMessageDialog(
+                    null,
+                    "Game Over, but the records could not be cleared: "
+                            + exception.getMessage(),
+                    "Could Not Reset Game",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
     private static JFrame pickScreen() throws Exception{
         Tenant visitor = tenants.get(random.nextInt(tenants.size()));
         return new GameRunning(visitor, tenants, rooms);
