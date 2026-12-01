@@ -6,7 +6,7 @@ import java.util.Random;
 
 public class GameManager {
     private static final ArrayList<Tenant> tenants = new ArrayList<>();
-    private static final ArrayList<Room> rooms = new ArrayList<>();
+    public static final ArrayList<Room> rooms = new ArrayList<>();
     private static final Random random = new Random();
     private static boolean running = true; // Richie, make ur exit button set this to false if pressed
     private static int points = 0;
@@ -59,8 +59,12 @@ public class GameManager {
         GameManager.rooms.get(GameManager.getRoom(requestedRoom)).setTenants(Chii);
     }
 
-    public static int getTenantSize(String requestedRoom){
+    public static int getTenantSize(String requestedRoom) {
         return GameManager.rooms.get(GameManager.getRoom(requestedRoom)).getTenantSize();
+    }
+    public static Room findRoom(String typeName) {
+        for(Room r : rooms) if(r.getTypeName().equals(typeName)) return r;
+        return null;
     }
 
     public static void addTenants(Tenant t){
@@ -77,7 +81,13 @@ public class GameManager {
 
     private static void openNextScreen() {
         if (!running) return;
-        try{
+
+        if (points < 0) {
+            showGameOver();
+            return;
+        }
+
+        try {
             JFrame screen = pickScreen();
             screen.setVisible(true);
             screen.addWindowListener(new WindowAdapter() {
@@ -94,21 +104,36 @@ public class GameManager {
 //            }
 //            return;
         }
+
         System.out.println(String.format("Points: %d", points));
     }
 
-    private static JFrame pickScreen() throws Exception{
-//        return new GameRunning(tenants, rooms);   // Chiikawa
-        return switch (random.nextInt(7)) {
-            case 0 -> new GameRunning(tenants, rooms);   // Chiikawa
-            case 1 -> new GameRunning1(tenants, rooms);  // Hachiware
-            case 2 -> new GameRunning2(tenants, rooms);  // Usagi
-            case 3 -> new GameRunning3(tenants, rooms);  // Momonga
-            case 4 -> new GameRunning4(tenants, rooms);  // Furuhonya (crab)
-            case 5 -> new GameRunning5(tenants, rooms);  // Rakko
-            case 6 -> new GameRunning6(tenants, rooms);  // Shisa
-            default -> new GameRunning7(tenants, rooms); // Kurimanju
-        };
+    private static void showGameOver() {
+        try {
+            TenantCsvFileHandler.resetFiles();
+            points = 0;
 
+            JOptionPane.showMessageDialog(
+                    null,
+                    "Game Over!\nTenant and transaction records were cleared "
+                            + "for a new game.",
+                    "Game Over",
+                    JOptionPane.PLAIN_MESSAGE
+            );
+
+            new startScreen().setVisible(true);
+        } catch (RuntimeException exception) {
+            JOptionPane.showMessageDialog(
+                    null,
+                    "Game Over, but the records could not be cleared: "
+                            + exception.getMessage(),
+                    "Could Not Reset Game",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+    private static JFrame pickScreen() throws Exception{
+        Tenant visitor = tenants.get(random.nextInt(tenants.size()));
+        return new GameRunning(visitor, tenants, rooms);
     }
 }

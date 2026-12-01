@@ -37,6 +37,11 @@ public final class TenantCsvFileHandler {
         TRANSACTIONS.initialize();
     }
 
+    public static synchronized void resetFiles() {
+        TENANTS.clear();
+        TRANSACTIONS.clear();
+    }
+
     public static synchronized void saveTenant(Tenant tenant) {
         TENANTS.save(tenant);
     }
@@ -290,6 +295,10 @@ public final class TenantCsvFileHandler {
             }
             this.path = path;
             this.storage = storage;
+        }
+
+        public void clear() {
+            storage.writeRows(path, columns(), Collections.emptyList());
         }
 
         protected abstract List<String> columns();
