@@ -60,10 +60,11 @@ public class GameRunning extends JFrame{
     private final Random random = new Random(); // randomise the request
     private String requestedRoom;
     private int requestedMonths;
+    private int randomPaymentOption;
+    private int selectedDialogue;
 
     private ArrayList<Tenant> Chii;
     private ArrayList<Room> Rooms;
-
 
 
     public GameRunning(ArrayList<Tenant> tenants, ArrayList<Room> rooms) throws Exception{
@@ -155,6 +156,8 @@ public class GameRunning extends JFrame{
         panel.add(cash);
         panel.add(online);
 
+        String requestedPayment = (randomPaymentOption == 1) ? "Online" : "Cash";
+
         while (true) {
             int result = JOptionPane.showConfirmDialog(
                     null,
@@ -164,32 +167,37 @@ public class GameRunning extends JFrame{
                     JOptionPane.PLAIN_MESSAGE
             );
 
-            if(result == JOptionPane.CANCEL_OPTION){
-                System.out.println("User Pressed Cancel");
-                return;
-            } else if(result != JOptionPane.OK_OPTION){
-                System.out.println("System Closed without selection");
-                return;
+            if(result != JOptionPane.OK_OPTION) return;
+            String monthsText = tf.getText().trim();
+            String roomChoice = getSelectedButtonText(bedrooms);
+            String paymentChoice = getSelectedButtonText(payments);
+
+            if(monthsText.isEmpty() || roomChoice == null || paymentChoice == null) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Please fill in everything: rooms, months, and payment method."
+                        );
+                continue;
             }
 
             int months;
             try {
-                months = Integer.parseInt(tf.getText().trim());
+                months = Integer.parseInt(monthsText);
             } catch (NumberFormatException e) {
-                JOptionPane.showMessageDialog(panel, "Input a number.");
+                JOptionPane.showMessageDialog(this, "Months must be a whole number.");
                 continue;
             }
 
-            if(months != requestedMonths) {
-                JOptionPane.showMessageDialog(null, "Enter the correct month.");
+            if(months != requestedMonths
+               || !roomChoice.equals(requestedRoom)
+               || !paymentChoice.equals(requestedPayment)) {
+                JOptionPane.showMessageDialog(this, "That is not what Chiikawa asked for. Try again!");
+                tf.setText("");
+                bedrooms.clearSelection();
+                payments.clearSelection();
                 continue;
             }
 
-            String roomChoice = getSelectedButtonText(bedrooms);
-            if (!requestedRoom.equals(roomChoice)) {
-                JOptionPane.showMessageDialog(null, "Not quite right. Try again.");
-                continue;
-            }
 //            cardLayout.show(cardContainer, "ThankScreen");
 //            if(requestedMonths == months && roomChoice == requestedRoom){
 //                GameManager.rooms.get(GameManager.getRoom(requestedRoom)).setTenants(Chii);
@@ -204,24 +212,99 @@ public class GameRunning extends JFrame{
 //        } else {
 //            System.out.println("System Closed without selection");
 
-            String paymentChoice = getSelectedButtonText(payments);
-            if (paymentChoice == null) {
-                JOptionPane.showMessageDialog(null, "Choose a payment method.");
-                continue;
+            String[] guests;
+            switch(selectedDialogue) {
+                case 0:
+                    guests = new String[]{"Chiikawa"};
+                    break;
+                case 1:
+                    guests = new String[]{"Chiikawa", "Hachiware"};
+                    break;
+                default:
+                    guests = new String[]{"Chiikawa", "Hachiware", "Usagi", "Rakko"};
+                    break;
             }
 
-            boolean checkedIn = Admin.checkInTenant(
-                    this,
-                    "Chiikawa",
-                    roomChoice,
-                    months,
-                    getTotalRent(),
-                    paymentChoice
-            );
-
-            if (checkedIn) {
-                cardLayout.show(cardContainer, "ThankScreen");
+            if(anyTenantAlreadyExists(guests)){
+                JOptionPane.showMessageDialog(
+                        this,
+                        "The Chiikawa/s already have a room. Your points have been deducted.",
+                        "Already Checked In",
+                        JOptionPane.PLAIN_MESSAGE
+                );
+                cardLayout.show(cardContainer, "NoScreen");
+                return;
             }
+
+            switch(selectedDialogue) {
+                case 0:
+                    boolean checkedIn = Admin.checkInTenant(
+                        this,
+                        "Chiikawa",
+                        roomChoice,
+                        months,
+                        getTotalRent(),
+                        paymentChoice
+                    );
+                    if(checkedIn) cardLayout.show(cardContainer, "ThankScreen");
+                    return;
+                case 1:
+                    boolean checkedIn1_1 = Admin.checkInTenant(
+                            this,
+                            "Chiikawa",
+                            roomChoice,
+                            months,
+                            getTotalRent(),
+                            paymentChoice
+                    );
+                    boolean checkedIn1_2 = Admin.checkInTenant(
+                            this,
+                            "Hachiware",
+                            roomChoice,
+                            months,
+                            getTotalRent(),
+                            paymentChoice
+                    );
+                    if(checkedIn1_1 && checkedIn1_2) cardLayout.show(cardContainer, "ThankScreen");
+                    break;
+                case 2:
+                    boolean checkedIn2_1 = Admin.checkInTenant(
+                            this,
+                            "Chiikawa",
+                            roomChoice,
+                            months,
+                            getTotalRent(),
+                            paymentChoice
+                    );
+                    boolean checkedIn2_2 = Admin.checkInTenant(
+                            this,
+                            "Hachiware",
+                            roomChoice,
+                            months,
+                            getTotalRent(),
+                            paymentChoice
+                    );
+                    boolean checkedIn2_3 = Admin.checkInTenant(
+                            this,
+                            "Usagi",
+                            roomChoice,
+                            months,
+                            getTotalRent(),
+                            paymentChoice
+                    );
+                    boolean checkedIn2_4 = Admin.checkInTenant(
+                            this,
+                            "Rakko",
+                            roomChoice,
+                            months,
+                            getTotalRent(),
+                            paymentChoice
+                    );
+                    if(checkedIn2_1 && checkedIn2_2 &&
+                    checkedIn2_3 && checkedIn2_4) cardLayout.show(cardContainer, "ThankScreen");
+                    break;
+            }
+
             return;
         }
     }
@@ -233,6 +316,13 @@ public class GameRunning extends JFrame{
             if(button.isSelected()) return button.getText();
         }
         return null;
+    }
+
+    private boolean anyTenantAlreadyExists(String... names) {
+        for(String name : names) {
+            if(TenantCsvFileHandler.findTenantByName(name) != null) return true;
+        }
+        return false;
     }
 
 
@@ -326,7 +416,7 @@ public class GameRunning extends JFrame{
     private void pickRandomRequest() {
         requestedMonths = random.nextInt(6) + 1; // basically one month or six
         String monthText = (requestedMonths == 1) ? "1 month" : requestedMonths + " months";
-        int randomPaymentOption = chooseRandomPayment();
+        randomPaymentOption = chooseRandomPayment();
         String talk; // before they pick yes
         String transaction; // what they say after you pick yes
         String paymentChosen;
@@ -336,7 +426,8 @@ public class GameRunning extends JFrame{
             paymentChosen = " I'll pay online..!";
         }
 
-        switch(random.nextInt(3)) { // randomizing room request
+        selectedDialogue = random.nextInt(3);
+        switch(selectedDialogue) { // randomizing room request
             case 0:
                 requestedRoom = "Single";
                 talk = "Uuww... I'd like a room all to myself!";
@@ -406,32 +497,6 @@ public class GameRunning extends JFrame{
             }
         });
     }
-
-//    private void showOption(JPanel panel) {
-//        panel.setLayout(null);
-//        lblOptions = new JLabel("OPTIONS"); // temporary
-//        lblOptions.setFont(bakso.deriveFont(Font.PLAIN, 30f));
-//        lblOptions.setForeground(Color.BLACK);
-//        panel.add(lblOptions);
-//
-//        lblShowRecords = new JLabel("Show Records"); // temporary
-//        lblShowRecords.setFont(bakso.deriveFont(Font.PLAIN, 24f));
-//        lblShowRecords.setForeground(Color.BLACK);
-//        panel.add(lblShowRecords);
-//
-//        lblShowRooms = new JLabel("Show Rooms"); // temporary
-//        lblShowRooms.setFont(bakso.deriveFont(Font.PLAIN, 24f));
-//        lblShowRooms.setForeground(Color.BLACK);
-//        panel.add(lblShowRooms);
-//        panel.addComponentListener(new ComponentAdapter() {
-//            @Override
-//            public void componentResized(ComponentEvent e) {
-//                lblOptions.setBounds(scaled(panel,0.20, 0.46, 0.09, 0.04));
-//                lblShowRecords.setBounds(scaled(panel, 0.19, 0.52, 0.23, 0.06));
-//                lblShowRooms.setBounds(scaled(panel, 0.19, 0.59, 0.23, 0.06));
-//            }
-//        });
-//    }
 
     private void showOption(JPanel panel) {
         panel.setLayout(null);
@@ -767,7 +832,6 @@ public class GameRunning extends JFrame{
                 } catch (Exception ex) {
                     throw new RuntimeException(ex);
                 }
-//                showTransactionDialog();
             }
         });
 
