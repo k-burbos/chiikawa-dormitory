@@ -399,13 +399,26 @@ public class GameRunning extends JFrame{
                 (int) (p.getHeight() * 0.05));
     }
 
-    private void addXClick(JPanel panel, Runnable action){
+    private void addXClick(JPanel panel, Runnable action) {
         panel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                if(xBtnBounds(panel).contains(e.getPoint())){
-                    showGameOver();
-//                    action.run();
+                if (xBtnBounds(panel).contains(e.getPoint())) {
+                    try {
+                        // clear tenants.csv and transactions.cs
+
+                        TenantCsvFileHandler.resetFiles();
+
+                        action.run();
+                    } catch (RuntimeException exception) {
+                        JOptionPane.showMessageDialog(
+                                GameRunning.this,
+                                "Could not clear the game records: "
+                                        + exception.getMessage(),
+                                "Could Not Exit Game",
+                                JOptionPane.ERROR_MESSAGE
+                        );
+                    }
                 }
             }
         });
