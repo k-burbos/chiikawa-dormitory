@@ -172,6 +172,7 @@ public class GameRunning extends JFrame{
             );
 
             if(result != JOptionPane.OK_OPTION) return;
+            System.out.println(result + ": " + JOptionPane.OK_OPTION);
             String monthsText = tf.getText().trim();
             String roomChoice = getSelectedButtonText(bedrooms);
             String paymentChoice = getSelectedButtonText(payments);
