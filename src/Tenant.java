@@ -295,7 +295,7 @@ public class Tenant extends Chiikawas {
         @Override
         public String getTransactionLine(String bedrooms, String months, boolean online)  {
             String payment = online ? " Thank you. I'll pay online." : " Thank you. I will pay cash.";
-            return "I want " + bedrooms + " for " + months + "! Uwa!" + payment;
+            return "I want " + bedrooms + " for " + months + "." + payment;
         }
 
         @Override
