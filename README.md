@@ -107,3 +107,8 @@ alongside the title above it.
 - Changed class 'Room' to be polymorphic.
 - Deleted the rates in GameRunnings, added them to Room instead to be cleaner.
 - Made the GameRunning into one, uses the Tenant arraylist to be cleaner.
+
+### December 2, 2026 
+- Fixed dialogues
+- Fully integrated points system 
+- Added wipe out on csv files after Game Over

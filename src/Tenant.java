@@ -240,7 +240,7 @@ public class Tenant extends Chiikawas {
         @Override
         public String getTransactionLine(String bedrooms, String months, boolean online)  {
             String payment = online ? " Yay! I'll pay online." : " O - Okay! I'll pay with cash..";
-            return "I want " + bedrooms + " for " + months + "! Uwa!" + payment;
+            return "I want " + bedrooms + " for " + months + "!" + payment;
         }
 
         @Override
@@ -350,7 +350,7 @@ public class Tenant extends Chiikawas {
         @Override
         public String getTransactionLine(String bedrooms, String months, boolean online)  {
             String payment = online ? " *gulp* (online)" : " *gulp* (cash)";
-            return "I want " + bedrooms + " for " + months + "! Uwa!" + payment;
+            return "I want " + bedrooms + " for " + months + "!" + payment;
         }
 
         @Override
@@ -405,7 +405,7 @@ public class Tenant extends Chiikawas {
         @Override
         public String getTransactionLine(String bedrooms, String months, boolean online)  {
             String payment = online ? " Thanks... I'll pay online." : " Thanks... I'll pay cash.";
-            return "I want " + bedrooms + " for " + months + "! Uwa!" + payment;
+            return "I want " + bedrooms + " for " + months + "!" + payment;
         }
 
         @Override
