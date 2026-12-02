@@ -106,19 +106,6 @@ public class GameRunning extends JFrame{
         startScreen.start();
     }
 
-    private void showRoomOccupied(){
-        String roomOccupied = "Room occupied!" + "\n" + "-2000 Points" + "\n\n" + "Current Points: " + + GameManager.getPoints();
-        JOptionPane.showMessageDialog(
-                this,
-                roomOccupied,
-                "Room Occupied",
-                JOptionPane.PLAIN_MESSAGE
-        );
-
-        if(GameManager.getPoints() == 0) showGameOver();
-
-        cardLayout.show(cardContainer, "NoScreen");
-    }
 
     private void showTransactionDialog() throws Exception{
         ButtonGroup bedrooms = new ButtonGroup();
@@ -203,20 +190,6 @@ public class GameRunning extends JFrame{
                 continue;
             }
 
-//            cardLayout.show(cardContainer, "ThankScreen");
-//            if(requestedMonths == months && roomChoice == requestedRoom){
-//                GameManager.rooms.get(GameManager.getRoom(requestedRoom)).setTenants(Chii);
-            GameManager.setTenants(requestedRoom, Chii);
-            GameManager.setPoints(GameManager.getPoints() + 1000);
-//            } else{
-//                GameManager.setPoints(GameManager.getPoints() - 2000);
-//                if(GameManager.getPoints() < 0) throw new Exception("Game Over");
-//            }
-//        } else if(result == JOptionPane.CANCEL_OPTION){
-//            System.out.println("User Pressed Cancel");
-//        } else {
-//            System.out.println("System Closed without selection");
-
             ArrayList<String> guests = new ArrayList<>();
             guests.add(visitor.getName());
             for(String roommate : visitor.getRoommates(requestedRoom)) guests.add(roommate);
@@ -229,9 +202,13 @@ public class GameRunning extends JFrame{
                         JOptionPane.PLAIN_MESSAGE
                 );
                 GameManager.setPoints(GameManager.getPoints() - 2000);
+                if(GameManager.getPoints() == 0) showGameOver();
                 cardLayout.show(cardContainer, "NoScreen");
                 return;
             }
+
+            GameManager.setTenants(requestedRoom, Chii);
+            GameManager.setPoints(GameManager.getPoints() + 1000);
 
             boolean allCheckedIn = true;
             for(String name : guests) {
@@ -408,7 +385,7 @@ public class GameRunning extends JFrame{
                         // clear tenants.csv and transactions.cs
 
                         TenantCsvFileHandler.resetFiles();
-
+                        showGameOver();
                         action.run();
                     } catch (RuntimeException exception) {
                         JOptionPane.showMessageDialog(
@@ -962,13 +939,7 @@ public class GameRunning extends JFrame{
                 showOption = false;
                 optnNo.setVisible(false);
                 optnYes.setVisible(false);
-                if(GameManager.getTenantSize(requestedRoom) != 0){
-                    GameManager.setPoints(GameManager.getPoints() - 2000);
-                    showRoomOccupied();
-                } else {
-                    cardLayout.show(cardContainer, "YesScreen");
-                }
-
+                cardLayout.show(cardContainer, "YesScreen");
             }
         });
 

@@ -59,9 +59,6 @@ public class GameManager {
         GameManager.rooms.get(GameManager.getRoom(requestedRoom)).setTenants(Chii);
     }
 
-    public static int getTenantSize(String requestedRoom) {
-        return GameManager.rooms.get(GameManager.getRoom(requestedRoom)).getTenantSize();
-    }
     public static Room findRoom(String typeName) {
         for(Room r : rooms) if(r.getTypeName().equals(typeName)) return r;
         return null;
