@@ -118,8 +118,3 @@ alongside the title above it.
 - Fully integrated points system 
 - Added wipe out on csv files after Game Over
 - Added wipe out when clicking X button
-- 
-### December 2, 2026 
-- Fixed dialogues
-- Fully integrated points system 
-- Added wipe out on csv files after Game Over
