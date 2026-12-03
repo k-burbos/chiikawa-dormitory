@@ -83,6 +83,10 @@ public class GameRunning extends JFrame{
         cardContainer.add(rentScreen, "RentScreen");
         cardContainer.add(dayOverScreen, "DayOverScreen");
         setContentPane(cardContainer);
+        setUndecorated(true);
+        GraphicsEnvironment env = GraphicsEnvironment.getLocalGraphicsEnvironment();
+        GraphicsDevice device = env.getDefaultScreenDevice();
+        device.setFullScreenWindow(this);
 
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setSize(1920, 1080);

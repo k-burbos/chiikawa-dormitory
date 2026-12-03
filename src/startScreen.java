@@ -34,7 +34,7 @@ public class startScreen extends JFrame {
         setContentPane(panel1);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setVisible(true);
-        setSize(1920, 1080);
+//        setSize(1920, 1080);
         setTitle("Chiikawa Dormitory");
     }
 
