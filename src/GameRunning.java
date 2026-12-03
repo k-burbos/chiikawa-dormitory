@@ -441,9 +441,7 @@ public class GameRunning extends JFrame{
         lblShowRoomsLocal.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                RoomsScreen roomsScreen = new RoomsScreen();
-                roomsScreen.setLocationRelativeTo(GameRunning.this);
-                roomsScreen.setVisible(true);
+                showRoomsDialog();
             }
         });
 
