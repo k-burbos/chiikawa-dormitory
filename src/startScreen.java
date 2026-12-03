@@ -13,6 +13,7 @@ public class startScreen extends JFrame {
     private JButton creditButton;
 
     public startScreen() {
+        TenantCsvFileHandler.resetFiles();
         title.setFont(loadFont("/Fonts/BaksoSapi.otf", 36f));
         title.setForeground(Color.BLACK);
         playButton.addActionListener(e -> {
