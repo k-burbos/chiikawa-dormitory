@@ -58,6 +58,10 @@ public final class TenantCsvFileHandler {
         return TENANTS.find(tenantName);
     }
 
+    public static synchronized Tenant findTenantByRoom(String requestedRoom) {
+        return TENANTS.find(requestedRoom);
+    }
+
     public static synchronized boolean deleteTenant(String tenantName) {
         return TENANTS.delete(tenantName);
     }
