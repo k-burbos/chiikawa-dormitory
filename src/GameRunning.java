@@ -146,6 +146,10 @@ public class GameRunning extends JFrame{
     }
 
     private void showTransactionDialog() throws Exception{
+        String requestedRoomNumber = "-1";
+        if(requestedRoom.compareTo("Single") == 0) requestedRoomNumber = "1";
+        else if(requestedRoom.compareTo("Double") == 0) requestedRoomNumber = "2";
+        else requestedRoomNumber = "4";
         ButtonGroup bedrooms = new ButtonGroup();
         JPanel panel = new JPanel(new GridLayout(0, 1));
         panel.add(new JLabel("Choose number of bedrooms:"));
@@ -220,6 +224,19 @@ public class GameRunning extends JFrame{
                         this,
                         "The Chiikawa/s already have a room. Your points have been deducted.",
                         "Already Checked In",
+                        JOptionPane.PLAIN_MESSAGE
+                );
+                GameManager.setPoints(GameManager.getPoints() - 2000);
+                if(GameManager.getPoints() == 0) showGameOver();
+                cardLayout.show(cardContainer, "NoScreen");
+                return;
+            }
+
+            if(TenantCsvFileHandler.findTenantByRoom(requestedRoomNumber) != null){
+                JOptionPane.showMessageDialog(
+                        this,
+                        "The room is already occupied. Your points have been deducted.",
+                        "Room Occupied",
                         JOptionPane.PLAIN_MESSAGE
                 );
                 GameManager.setPoints(GameManager.getPoints() - 2000);
