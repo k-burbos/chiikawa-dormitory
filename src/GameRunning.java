@@ -105,15 +105,20 @@ public class GameRunning extends JFrame{
                 "Game Over",
                 JOptionPane.PLAIN_MESSAGE
         );
+        TenantCsvFileHandler.resetFiles();
         dispose();
         GameManager.setGameOverState(true);
         startScreen.start();
     }
 
     private void noOptionPoints(){
-        if(TenantCsvFileHandler.findTenantByRoom(requestedRoom) != null){
+        ArrayList<String> guests = new ArrayList<>();
+        guests.add(visitor.getName());
+        for(String roommate : visitor.getRoommates(requestedRoom)) guests.add(roommate);
+        if(TenantCsvFileHandler.findTenantByRoom(requestedRoom) != null || anyTenantAlreadyExists(guests.toArray(new String[0]))){
             GameManager.setPoints(GameManager.getPoints() + 1000);
         } else {
+            JOptionPane.showMessageDialog(this, "There is an available room. \n-2000 Points");
             GameManager.setPoints(GameManager.getPoints() - 2000);
         }
         if(GameManager.getPoints() == 0) showGameOver();
@@ -155,7 +160,6 @@ public class GameRunning extends JFrame{
             );
 
             if(result != JOptionPane.OK_OPTION) return;
-            System.out.println(result + ": " + JOptionPane.OK_OPTION);
             String monthsText = tf.getText().trim();
             String roomChoice = getSelectedButtonText(bedrooms);
             String paymentChoice = getSelectedButtonText(payments);
@@ -379,8 +383,6 @@ public class GameRunning extends JFrame{
                 if (xBtnBounds(panel).contains(e.getPoint())) {
                     try {
                         // clear tenants.csv and transactions.cs
-
-                        TenantCsvFileHandler.resetFiles();
                         showGameOver();
                         action.run();
                     } catch (RuntimeException exception) {
