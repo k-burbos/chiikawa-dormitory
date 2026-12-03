@@ -1,2 +1,12 @@
 name,beds,monthsLeft,bill
+<<<<<<< HEAD
 Furuhonya,1,1,0.0
+=======
+Chiikawa,4,1,0.0
+Hachiware,4,1,0.0
+Usagi,4,1,0.0
+Rakko,4,1,0.0
+Momonga,2,0,0.0
+Furuhonya,2,0,0.0
+Shisa,1,0,0.0
+>>>>>>> 83a176a96560969e3ffa6f325adcbdaa7ce26421

@@ -374,9 +374,9 @@ public class Tenant extends Chiikawas {
                 case "Single":
                     return new String[0];
                 case "Double" :
-                    return new String[]{"Kurimanju"};
+                    return new String[]{"Shisa"};
                 default:
-                    return new String[]{"Kurimanju", "Chiikawa", "Hachiware"};
+                    return new String[]{"Shisa", "Chiikawa", "Hachiware"};
             }
         }
     }
