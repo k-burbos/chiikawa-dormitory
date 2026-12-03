@@ -369,7 +369,7 @@ public class RoomsScreen extends JFrame {
         bookerLbl.setFont(bakso.deriveFont(Font.PLAIN, 30f));
         bookerLbl.setForeground(new Color(0x442B1B));
         panel.add(bookerLbl);
-        JLabel bookerIcon = new JLabel(scaledSprite(bookerSprite, 150));
+        JLabel bookerIcon = new JLabel(scaledSprite(bookerSprite, 100));
         panel.add(bookerIcon);
 
         JLabel roommatesLbl = new JLabel("Roommates:");
