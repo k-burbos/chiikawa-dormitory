@@ -97,18 +97,39 @@ public class GameRunning extends JFrame{
     }
 
 
-    private void showGameOver(){
-        String gameOver = "Game Over!" + "\n" + "Total points: " + GameManager.getPoints() + "\n\n" + "Thank you for playing Seratokawa! Uwa!";
-        JOptionPane.showMessageDialog(
-                this,
-                gameOver,
-                "Game Over",
-                JOptionPane.PLAIN_MESSAGE
-        );
-        TenantCsvFileHandler.resetFiles();
-        dispose();
-        GameManager.setGameOverState(true);
-        startScreen.start();
+
+    private void showGameOver() {
+        try {
+            TenantCsvFileHandler.resetFiles();
+
+            String gameOver =
+                    "Game Over!"
+                            + "\n"
+                            + "Total points: "
+                            + GameManager.getPoints()
+                            + "\n\n"
+                            + "Thank you for playing Seratokawa! Uwa!";
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    gameOver,
+                    "Game Over",
+                    JOptionPane.PLAIN_MESSAGE
+            );
+
+            GameManager.setGameOverState(true);
+
+            dispose();
+            startScreen.start();
+        } catch (RuntimeException exception) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Game Over, but the CSV files could not be cleared: "
+                            + exception.getMessage(),
+                    "Could Not Reset Records",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
     }
 
     private void noOptionPoints(){
@@ -376,7 +397,10 @@ public class GameRunning extends JFrame{
                 (int) (p.getHeight() * 0.05));
     }
 
-    private void addXClick(JPanel panel, Runnable action) {
+    private void addXClick(
+            JPanel panel,
+            Runnable action
+    ) {
         panel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
