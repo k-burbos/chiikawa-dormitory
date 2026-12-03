@@ -631,6 +631,22 @@ public class GameRunning extends JFrame{
         }
     }
 
+    private void showRoomsDialog() {
+        RoomsScreen roomsScreen = new RoomsScreen();
+        JPanel roomsPanel = roomsScreen.detachContentPanel();
+
+        try {
+            JOptionPane.showMessageDialog(
+                    this,
+                    roomsPanel,
+                    "Dormitory Rooms",
+                    JOptionPane.PLAIN_MESSAGE
+            );
+        } finally {
+            roomsScreen.dispose();
+        }
+    }
+
     private JTable createRecordsTable(
             Object[][] rows,
             String[] columns

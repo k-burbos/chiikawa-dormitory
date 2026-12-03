@@ -53,7 +53,7 @@ public class RoomsScreen extends JFrame {
 
         addBackButton(
                 roomsScreen,
-                this::dispose
+                () -> closeContainingWindow(roomsScreen)
         );
 
         addBackButton(
@@ -105,6 +105,25 @@ public class RoomsScreen extends JFrame {
         setSize(1920, 1080);
         setResizable(false);
         setTitle("Chiikawa Dormitory");
+    }
+    public JPanel detachContentPanel() {
+        setContentPane(new JPanel());
+        container.setPreferredSize(
+                new Dimension(1100, 620)
+        );
+
+        return container;
+    }
+
+    private void closeContainingWindow(JPanel panel) {
+        Window window =
+                SwingUtilities.getWindowAncestor(panel);
+
+        if (window != null) {
+            window.dispose();
+        } else {
+            dispose();
+        }
     }
 
     private void addBackButton(
