@@ -39,12 +39,14 @@ public class startScreen extends JFrame {
     }
 
     public static void main(String[] args) {
+        TenantCsvFileHandler.startFreshSession();
         startScreen a = new startScreen();
-//        a.setContentPane(a.panel1);
-//        a.setDefaultCloseOperation(EXIT_ON_CLOSE);
-//        a.setVisible(true);
-//        a.setSize(1920, 1080);
-//        a.setTitle("Chiikawa Dormitory");
+
+//    a.setContentPane(a.panel1);
+//    a.setDefaultCloseOperation(EXIT_ON_CLOSE);
+//    a.setVisible(true);
+//    a.setSize(1920, 1080);
+//    a.setTitle("Chiikawa Dormitory");
     }
 
     private Font loadFont(String path, float size) { // alows using of custom fonts

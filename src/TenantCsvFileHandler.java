@@ -18,7 +18,7 @@ import java.util.List;
 public final class TenantCsvFileHandler {
     // Bridge: change this to new TextStorage() if we want to save .txt files instead
     private static final RecordStorage STORAGE = new CsvStorage();
-
+    private static boolean shutdownResetRegistered;
     private static final TenantFile TENANTS = new TenantFile(
             Paths.get("tenants" + STORAGE.getFileExtension()),
             STORAGE
@@ -37,6 +37,28 @@ public final class TenantCsvFileHandler {
         TRANSACTIONS.initialize();
     }
 
+    public static synchronized void startFreshSession() {
+        resetFiles();
+        if (!shutdownResetRegistered) {
+            Runtime.getRuntime().addShutdownHook(
+                    new Thread(
+                            () -> {
+                                try {
+                                    resetFiles();
+                                } catch (RuntimeException exception) {
+                                    System.err.println(
+                                            "Could not clear CSV records "
+                                                    + "during shutdown: "
+                                                    + exception.getMessage()
+                                    );
+                                }
+                            },
+                            "csv-reset-on-exit"
+                    )
+            );
+            shutdownResetRegistered = true;
+        }
+    }
     public static synchronized void resetFiles() {
         TENANTS.clear();
         TRANSACTIONS.clear();
