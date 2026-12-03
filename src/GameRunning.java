@@ -625,16 +625,26 @@ public class GameRunning extends JFrame{
 
     private void showRoomsDialog() {
         RoomsScreen roomsScreen = new RoomsScreen();
-        JPanel roomsPanel = roomsScreen.detachContentPanel();
+        JPanel roomsPanel =
+                roomsScreen.detachContentPanel();
+
+        JDialog dialog = new JDialog(
+                this,
+                "Dormitory Rooms",
+                Dialog.ModalityType.APPLICATION_MODAL
+        );
 
         try {
-            JOptionPane.showMessageDialog(
-                    this,
-                    roomsPanel,
-                    "Dormitory Rooms",
-                    JOptionPane.PLAIN_MESSAGE
+            dialog.setDefaultCloseOperation(
+                    WindowConstants.DISPOSE_ON_CLOSE
             );
+
+            dialog.setContentPane(roomsPanel);
+            dialog.pack();
+            dialog.setLocationRelativeTo(this);
+            dialog.setVisible(true);
         } finally {
+            dialog.dispose();
             roomsScreen.dispose();
         }
     }
