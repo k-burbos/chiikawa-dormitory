@@ -433,9 +433,7 @@ public class GameRunning extends JFrame{
         lblShowRoomsLocal.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                RoomsScreen roomsScreen = new RoomsScreen();
-                roomsScreen.setLocationRelativeTo(GameRunning.this);
-                roomsScreen.setVisible(true);
+                showRoomsDialog();
             }
         });
 
@@ -622,6 +620,22 @@ public class GameRunning extends JFrame{
                     "Records Error",
                     JOptionPane.ERROR_MESSAGE
             );
+        }
+    }
+
+    private void showRoomsDialog() {
+        RoomsScreen roomsScreen = new RoomsScreen();
+        JPanel roomsPanel = roomsScreen.detachContentPanel();
+
+        try {
+            JOptionPane.showMessageDialog(
+                    this,
+                    roomsPanel,
+                    "Dormitory Rooms",
+                    JOptionPane.PLAIN_MESSAGE
+            );
+        } finally {
+            roomsScreen.dispose();
         }
     }
 
