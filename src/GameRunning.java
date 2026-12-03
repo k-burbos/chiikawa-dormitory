@@ -116,6 +116,7 @@ public class GameRunning extends JFrame{
         } else {
             GameManager.setPoints(GameManager.getPoints() - 2000);
         }
+        if(GameManager.getPoints() == 0) showGameOver();
     }
 
     private void showTransactionDialog() throws Exception{
@@ -146,7 +147,7 @@ public class GameRunning extends JFrame{
 
         while (true) {
             int result = JOptionPane.showConfirmDialog(
-                    null,
+                    this,
                     panel,
                     "Transaction",
                     JOptionPane.OK_CANCEL_OPTION,

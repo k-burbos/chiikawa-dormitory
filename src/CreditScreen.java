@@ -47,7 +47,11 @@ public class CreditScreen extends JFrame {
 
         setContentPane(cardContainer);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(1920, 1080);
+//        setSize(1920, 1080);
+        setUndecorated(true);
+        GraphicsEnvironment env = GraphicsEnvironment.getLocalGraphicsEnvironment();
+        GraphicsDevice device = env.getDefaultScreenDevice();
+        device.setFullScreenWindow(this);
         setResizable(false);
         setTitle("Credits");
 
