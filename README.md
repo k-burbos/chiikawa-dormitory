@@ -108,7 +108,13 @@ alongside the title above it.
 - Deleted the rates in GameRunnings, added them to Room instead to be cleaner.
 - Made the GameRunning into one, uses the Tenant arraylist to be cleaner.
 
+### December 1, 2026
+- Made the buttons on computer functional like ShowRooms and ShowRecord.
+- Added Backbutton in RoomsScreen.java
+- Used arrays to manage the tenants and records.
+
 ### December 2, 2026 
 - Fixed dialogues
 - Fully integrated points system 
 - Added wipe out on csv files after Game Over
+- Added wipe out when clicking X button
