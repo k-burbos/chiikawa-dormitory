@@ -26,6 +26,11 @@ public class startScreen extends JFrame {
             dispose();
             CreditScreen.start();
         });
+        setUndecorated(true);
+        GraphicsEnvironment env = GraphicsEnvironment.getLocalGraphicsEnvironment();
+        GraphicsDevice device = env.getDefaultScreenDevice();
+        device.setFullScreenWindow(this);
+
         setContentPane(panel1);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setVisible(true);
