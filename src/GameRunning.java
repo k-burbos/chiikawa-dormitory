@@ -110,6 +110,14 @@ public class GameRunning extends JFrame{
         startScreen.start();
     }
 
+    private void noOptionPoints(){
+        if(TenantCsvFileHandler.findTenantByRoom(requestedRoom) != null){
+            GameManager.setPoints(GameManager.getPoints() + 1000);
+        } else {
+            GameManager.setPoints(GameManager.getPoints() - 2000);
+        }
+        if(GameManager.getPoints() == 0) showGameOver();
+    }
 
     private void showTransactionDialog() throws Exception{
         ButtonGroup bedrooms = new ButtonGroup();
@@ -120,22 +128,6 @@ public class GameRunning extends JFrame{
             bedrooms.add(button);
             panel.add(button);
         }
-//        JRadioButton one = new JRadioButton("Single");
-//        one.setActionCommand("Single");
-//        JRadioButton two = new JRadioButton("Double");
-//        two.setActionCommand("Double");
-//        JRadioButton four = new JRadioButton("Quad");
-//        four.setActionCommand("Quad");
-//        ButtonGroup bedrooms = new ButtonGroup();
-//        bedrooms.add(one);
-//        bedrooms.add(two);
-//        bedrooms.add(four);
-//
-//        JPanel panel = new JPanel(new GridLayout(0, 1));
-//        panel.add(new JLabel("Choose number of bedrooms:"));
-//        panel.add(one);
-//        panel.add(two);
-//        panel.add(four);
 
         panel.add(new JLabel("How many months?"));
         JTextField tf = new JTextField();
@@ -155,7 +147,7 @@ public class GameRunning extends JFrame{
 
         while (true) {
             int result = JOptionPane.showConfirmDialog(
-                    null,
+                    this,
                     panel,
                     "Transaction",
                     JOptionPane.OK_CANCEL_OPTION,
@@ -441,9 +433,7 @@ public class GameRunning extends JFrame{
         lblShowRoomsLocal.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                RoomsScreen roomsScreen = new RoomsScreen();
-                roomsScreen.setLocationRelativeTo(GameRunning.this);
-                roomsScreen.setVisible(true);
+                showRoomsDialog();
             }
         });
 
@@ -630,6 +620,22 @@ public class GameRunning extends JFrame{
                     "Records Error",
                     JOptionPane.ERROR_MESSAGE
             );
+        }
+    }
+
+    private void showRoomsDialog() {
+        RoomsScreen roomsScreen = new RoomsScreen();
+        JPanel roomsPanel = roomsScreen.detachContentPanel();
+
+        try {
+            JOptionPane.showMessageDialog(
+                    this,
+                    roomsPanel,
+                    "Dormitory Rooms",
+                    JOptionPane.PLAIN_MESSAGE
+            );
+        } finally {
+            roomsScreen.dispose();
         }
     }
 
@@ -891,6 +897,7 @@ public class GameRunning extends JFrame{
                 showOption = false;
                 optnNo.setVisible(false);
                 optnYes.setVisible(false);
+                noOptionPoints();
                 cardLayout.show(cardContainer, "NoScreen");
             }
         });

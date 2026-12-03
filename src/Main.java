@@ -1,9 +1,11 @@
+import javax.swing.SwingUtilities;
+
 public class Main {
     public static void main(String[] args) {
-        System.out.println("Hello world!");
+        TenantCsvFileHandler.startFreshSession();
 
-        TenantCsvFileHandler.initializeFiles();
-
-        GameManager.start();
+        SwingUtilities.invokeLater(
+                startScreen::start
+        );
     }
 }
