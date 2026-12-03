@@ -94,12 +94,16 @@ public class GameManager {
                 }
             });
 
-        } catch (Exception e){
-//            if(points < 0){
-//                JOptionPane gameOver = new JOptionPane();
-//                // add some stuff here for the game over screen
-//            }
-//            return;
+        } catch (Exception e) {
+            e.printStackTrace();
+
+            JOptionPane.showMessageDialog(
+                    null,
+                    "Could not start the game: "
+                            + e.getMessage(),
+                    "Game Startup Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
         }
 
         System.out.println(String.format("Points: %d", points));
