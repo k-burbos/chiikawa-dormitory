@@ -73,6 +73,14 @@ public class GameManager {
     }
 
     public static void start() {
+        running = true;
+        gameOverState = false;
+        points = 0;
+
+        for (Room room : rooms) {
+            room.setTenants(new ArrayList<>());
+        }
+
         openNextScreen();
     }
 
@@ -89,8 +97,11 @@ public class GameManager {
             screen.setVisible(true);
             screen.addWindowListener(new WindowAdapter() {
                 @Override
-                public void windowClosed(WindowEvent e) { // basically if the gamescreen ends, load another
-                    if(!gameOverState) openNextScreen();
+                public void windowClosed(WindowEvent e) {
+
+                    if (!gameOverState) {
+                        openNextScreen();
+                    }
                 }
             });
 

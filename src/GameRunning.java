@@ -116,8 +116,9 @@ public class GameRunning extends JFrame{
                     JOptionPane.PLAIN_MESSAGE
             );
 
-            dispose();
             GameManager.setGameOverState(true);
+
+            dispose();
             startScreen.start();
         } catch (RuntimeException exception) {
             JOptionPane.showMessageDialog(
@@ -392,16 +393,16 @@ public class GameRunning extends JFrame{
                 (int) (p.getHeight() * 0.05));
     }
 
-    private void addXClick(JPanel panel, Runnable action) {
+    private void addXClick(
+            JPanel panel,
+            Runnable action
+    ) {
         panel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 if (xBtnBounds(panel).contains(e.getPoint())) {
                     try {
-                        // clear tenants.csv and transactions.cs
-
                         TenantCsvFileHandler.resetFiles();
-                        showGameOver();
                         action.run();
                     } catch (RuntimeException exception) {
                         JOptionPane.showMessageDialog(
