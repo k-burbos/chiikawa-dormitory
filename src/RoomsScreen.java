@@ -320,7 +320,7 @@ public class RoomsScreen extends JFrame {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                drawImage(g, computerIcon, this, -0.15, -0.2, 1.3, 1.2);
+//                drawImage(g, computerIcon, this, -0.15, -0.2, 1.3, 1.2);
                 drawImage(g, greyBGIcon, this, 0.27, 0.1, 0.58, 0.21);
                 drawImage(g, greyBGIcon, this, 0.27, 0.35, 0.58, 0.21);
                 drawImage(g, greyBGIcon, this, 0.27, 0.6, 0.58, 0.21);
@@ -340,7 +340,7 @@ public class RoomsScreen extends JFrame {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                drawImage(g, computerIcon, this, -0.15, -0.2, 1.3, 1.2);
+//                drawImage(g, computerIcon, this, -0.15, -0.2, 1.3, 1.2);
                 drawImage(g, greyRectangleIcon, this, 0.15, 0.1, 0.7, 0.69);
 
             }
