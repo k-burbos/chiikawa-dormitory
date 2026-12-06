@@ -412,6 +412,7 @@ public final class TenantCsvFileHandler {
             }
 
             for (Room room : loadAllRooms()) {
+                if(room == null) continue;
                 if (sameName(Integer.toString(room.getRoomNumber()), requestedRoomNumber)) {
                     return room;
                 }
@@ -504,7 +505,7 @@ public final class TenantCsvFileHandler {
             Room room;
             if(noOfBeds.compareTo("1") == 0) room = new Room.singleRoom();
             else if(noOfBeds.compareTo("2") == 0) room = new Room.doubleRoom();
-            else if(noOfBeds.compareTo("3") == 0) room = new Room.quadRoom();
+            else if(noOfBeds.compareTo("4") == 0) room = new Room.quadRoom();
             else room = null;
             return room;
         }

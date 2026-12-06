@@ -123,3 +123,4 @@ alongside the title above it.
 - Fixed the screen size bug in different devices
 - Fixed the bug where tenants can occupy a room even though its already occupied
 - Fixed a bug where there's a minimized window of the startScreen if u close GameScreen
+- Fixed a bug where you can't say no if they are a tenant in the Quad room

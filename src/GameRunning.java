@@ -171,7 +171,7 @@ public class GameRunning extends JFrame{
         ArrayList<String> guests = new ArrayList<>();
         guests.add(visitor.getName());
         for(String roommate : visitor.getRoommates(requestedRoom)) guests.add(roommate);
-        if(TenantCsvFileHandler.findTenantByRoom(requestedRoom) != null || anyTenantAlreadyExists(guests.toArray(new String[0]))){
+        if(roomIsTaken() || anyTenantAlreadyExists(guests.toArray(new String[0]))){
             GameManager.setPoints(GameManager.getPoints() + 1000);
         } else {
             JOptionPane.showMessageDialog(this, "There is an available room. \n-2000 Points");
@@ -181,10 +181,6 @@ public class GameRunning extends JFrame{
     }
 
     private void showTransactionDialog() throws Exception{
-        String requestedRoomNumber = "-1";
-        if(requestedRoom.compareTo("Single") == 0) requestedRoomNumber = "1";
-        else if(requestedRoom.compareTo("Double") == 0) requestedRoomNumber = "2";
-        else requestedRoomNumber = "4";
         ButtonGroup bedrooms = new ButtonGroup();
         JPanel panel = new JPanel(new GridLayout(0, 1));
         panel.add(new JLabel("Choose number of bedrooms:"));
@@ -267,7 +263,7 @@ public class GameRunning extends JFrame{
                 return;
             }
 
-            if(TenantCsvFileHandler.findTenantByRoom(requestedRoomNumber) != null){
+            if(roomIsTaken()){
                 JOptionPane.showMessageDialog(
                         this,
                         "The room is already occupied. Your points have been deducted.\n-2000 Points",
@@ -305,6 +301,14 @@ public class GameRunning extends JFrame{
     private boolean anyTenantAlreadyExists(String... names) {
         for(String name : names) {
             if(TenantCsvFileHandler.findTenantByName(name) != null) return true;
+        }
+        return false;
+    }
+
+    private boolean roomIsTaken() {
+        int beds = GameManager.findRoom(requestedRoom).getNoOfBed();
+        for(Tenant t : TenantCsvFileHandler.loadTenants()) {
+            if(t.getNumberOfBeds() == beds) return true;
         }
         return false;
     }
@@ -985,8 +989,8 @@ public class GameRunning extends JFrame{
                 showOption = false;
                 optnNo.setVisible(false);
                 optnYes.setVisible(false);
-                noOptionPoints();
                 cardLayout.show(cardContainer, "NoScreen");
+                noOptionPoints();
             }
         });
 
