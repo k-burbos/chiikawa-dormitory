@@ -26,7 +26,8 @@ public class startScreen extends JFrame {
         creditButton.addActionListener(e -> {
             dispose();
             CreditScreen.start();
-        }); setUndecorated(true);
+        });
+        setUndecorated(true);
         GraphicsEnvironment env = GraphicsEnvironment.getLocalGraphicsEnvironment();
         GraphicsDevice device = env.getDefaultScreenDevice();
         device.setFullScreenWindow(this);
@@ -88,6 +89,6 @@ public class startScreen extends JFrame {
         };
     }
     public static void start(){
-        new startScreen();
+        new startScreen().setVisible(true);
     }
 }

@@ -118,3 +118,8 @@ alongside the title above it.
 - Fully integrated points system 
 - Added wipe out on csv files after Game Over
 - Added wipe out when clicking X button
+
+### December 6, 2026
+- Fixed the screen size bug in different devices
+- Fixed the bug where tenants can occupy a room even though its already occupied
+- Fixed a bug where there's a minimized window of the startScreen if u close GameScreen

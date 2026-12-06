@@ -80,8 +80,8 @@ public final class TenantCsvFileHandler {
         return TENANTS.find(tenantName);
     }
 
-    public static synchronized Tenant findTenantByRoom(String requestedRoom) {
-        return TENANTS.find(requestedRoom);
+    public static synchronized Room findTenantByRoom(String requestedRoom) {
+        return TENANTS.findByRoom(requestedRoom);
     }
 
     public static synchronized boolean deleteTenant(String tenantName) {
@@ -381,6 +381,17 @@ public final class TenantCsvFileHandler {
             return tenants;
         }
 
+        public List<Room> loadAllRooms() {
+            List<List<String>> rows = readRows();
+            List<Room> rooms = new ArrayList<>();
+
+            for (int index = 0; index < rows.size(); index++) {
+                rooms.add(toRoom(rows.get(index), index));
+            }
+
+            return rooms;
+        }
+
         public Tenant find(String tenantName) {
             if (isBlank(tenantName)) {
                 return null;
@@ -389,6 +400,20 @@ public final class TenantCsvFileHandler {
             for (Tenant tenant : loadAll()) {
                 if (sameName(tenant.getName(), tenantName)) {
                     return tenant;
+                }
+            }
+
+            return null;
+        }
+
+        public Room findByRoom(String requestedRoomNumber) {
+            if (isBlank(requestedRoomNumber)) {
+                return null;
+            }
+
+            for (Room room : loadAllRooms()) {
+                if (sameName(Integer.toString(room.getRoomNumber()), requestedRoomNumber)) {
+                    return room;
                 }
             }
 
@@ -467,6 +492,21 @@ public final class TenantCsvFileHandler {
             } catch (IllegalArgumentException exception) {
                 throw invalidRow(rowIndex, "invalid tenant data");
             }
+        }
+
+        private Room toRoom(List<String> row, int rowIndex) {
+            String noOfBeds = row.get(1).trim();
+
+            if (noOfBeds.isEmpty()) {
+                throw invalidRow(rowIndex, "noOfBeds is empty");
+            }
+
+            Room room;
+            if(noOfBeds.compareTo("1") == 0) room = new Room.singleRoom();
+            else if(noOfBeds.compareTo("2") == 0) room = new Room.doubleRoom();
+            else if(noOfBeds.compareTo("3") == 0) room = new Room.quadRoom();
+            else room = null;
+            return room;
         }
     }
 

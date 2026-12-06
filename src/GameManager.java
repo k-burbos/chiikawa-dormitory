@@ -6,7 +6,7 @@ import java.util.Random;
 
 public class GameManager {
     private static final ArrayList<Tenant> tenants = new ArrayList<>();
-    public static final ArrayList<Room> rooms = new ArrayList<>();
+    private static final ArrayList<Room> rooms = new ArrayList<>();
     private static final Random random = new Random();
     private static boolean running = true; // Richie, make ur exit button set this to false if pressed
     private static int points = 0;
@@ -32,8 +32,11 @@ public class GameManager {
         return gameOverState;
     }
 
+    public static ArrayList<Room> getRooms(){return rooms;}
+
     public static void setGameOverState(boolean gameOverState) {
         GameManager.gameOverState = gameOverState;
+        stop();
     }
 
     public static void stop() {
@@ -99,7 +102,7 @@ public class GameManager {
                 @Override
                 public void windowClosed(WindowEvent e) {
 
-                    if (!gameOverState) {
+                    if (running && !gameOverState) {
                         openNextScreen();
                     }
                 }
@@ -133,7 +136,7 @@ public class GameManager {
                     JOptionPane.PLAIN_MESSAGE
             );
 
-            new startScreen().setVisible(true);
+//            new startScreen().setVisible(true);
         } catch (RuntimeException exception) {
             JOptionPane.showMessageDialog(
                     null,

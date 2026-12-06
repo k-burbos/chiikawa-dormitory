@@ -1,9 +1,6 @@
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.awt.event.*;
 import java.net.URL;
 import java.util.ArrayList;
 import java.io.InputStream; // need it for custom font
@@ -83,17 +80,55 @@ public class GameRunning extends JFrame{
         cardContainer.add(rentScreen, "RentScreen");
         cardContainer.add(dayOverScreen, "DayOverScreen");
         setContentPane(cardContainer);
-        setUndecorated(true);
-        GraphicsEnvironment env = GraphicsEnvironment.getLocalGraphicsEnvironment();
-        GraphicsDevice device = env.getDefaultScreenDevice();
-        device.setFullScreenWindow(this);
+//        setUndecorated(true);
+//        GraphicsEnvironment env = GraphicsEnvironment.getLocalGraphicsEnvironment();
+//        GraphicsDevice device = env.getDefaultScreenDevice();
+//        device.setFullScreenWindow(this);
 
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(1920, 1080);
+//        setSize(1920, 1080);
         setResizable(false);
         setTitle("Chiikawa Dormitory");
 
+        setFullScreen(true);
+        enableEvents(AWTEvent.WINDOW_EVENT_MASK);
+    }
 
+    private enum WindowState { NORMAL, FULL_SCREEN }
+    private WindowState windowState = WindowState.NORMAL;
+
+    public void setFullScreen(boolean fullScreen)
+    {
+        GraphicsDevice device = GraphicsEnvironment
+                .getLocalGraphicsEnvironment().getDefaultScreenDevice();
+
+        if (fullScreen)
+        {
+            windowState = WindowState.FULL_SCREEN;   // set BEFORE going full screen
+            dispose();
+            setUndecorated(true);
+            device.setFullScreenWindow(this);
+        }
+        else
+        {
+            device.setFullScreenWindow(null);
+            dispose();
+            setUndecorated(false);
+            setVisible(true);
+            windowState = WindowState.NORMAL;
+        }
+    }
+
+    @Override
+    protected void processWindowEvent(WindowEvent e)
+    {
+        if (e.getID() == WindowEvent.WINDOW_DEACTIVATED
+                && windowState == WindowState.FULL_SCREEN)
+        {
+            return;   // swallow the event
+        }
+
+        super.processWindowEvent(e);   // everything else behaves normally
     }
 
 
@@ -153,7 +188,7 @@ public class GameRunning extends JFrame{
         ButtonGroup bedrooms = new ButtonGroup();
         JPanel panel = new JPanel(new GridLayout(0, 1));
         panel.add(new JLabel("Choose number of bedrooms:"));
-        for(Room r : GameManager.rooms) {
+        for(Room r : GameManager.getRooms()) {
             JRadioButton button = new JRadioButton(r.getTypeName());
             bedrooms.add(button);
             panel.add(button);
@@ -177,7 +212,7 @@ public class GameRunning extends JFrame{
 
         while (true) {
             int result = JOptionPane.showConfirmDialog(
-                    this,
+                    cardContainer,
                     panel,
                     "Transaction",
                     JOptionPane.OK_CANCEL_OPTION,
@@ -222,7 +257,7 @@ public class GameRunning extends JFrame{
             if(anyTenantAlreadyExists(guests.toArray(new String[0]))) {
                 JOptionPane.showMessageDialog(
                         this,
-                        "The Chiikawa/s already have a room. Your points have been deducted.",
+                        "The Chiikawa/s already have a room. Your points have been deducted.\n-2000 Points",
                         "Already Checked In",
                         JOptionPane.PLAIN_MESSAGE
                 );
@@ -235,7 +270,7 @@ public class GameRunning extends JFrame{
             if(TenantCsvFileHandler.findTenantByRoom(requestedRoomNumber) != null){
                 JOptionPane.showMessageDialog(
                         this,
-                        "The room is already occupied. Your points have been deducted.",
+                        "The room is already occupied. Your points have been deducted.\n-2000 Points",
                         "Room Occupied",
                         JOptionPane.PLAIN_MESSAGE
                 );
@@ -360,7 +395,7 @@ public class GameRunning extends JFrame{
         String monthText = (requestedMonths == 1) ? "1 month" : requestedMonths + " months";
         randomPaymentOption = chooseRandomPayment();
 
-        Room room = GameManager.rooms.get(random.nextInt(GameManager.rooms.size()));
+        Room room = GameManager.getRooms().get(random.nextInt(GameManager.getRooms().size()));
         requestedRoom = room.getTypeName();
         String bedrooms = numberWord(room.getNoOfBed()) + (room.getNoOfBed() == 1 ? " bedroom" : " bedrooms");
 
@@ -1180,7 +1215,7 @@ public class GameRunning extends JFrame{
                 for (java.awt.event.WindowListener wl : getWindowListeners()) {
                     removeWindowListener(wl);   // stops GameManager from opening the next screen
                 }
-                new startScreen().setVisible(true);
+//                new startScreen().setVisible(true);
                 dispose();
             });
         }

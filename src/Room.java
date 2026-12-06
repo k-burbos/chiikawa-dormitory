@@ -14,6 +14,10 @@ public abstract class Room {
         this.roomNumber = nextRoomNumber++;
     }
 
+    public int getRoomNumber(){
+        return roomNumber;
+    }
+
     public abstract String getTypeName();
     public abstract int getBaseFee();
     public abstract int getMonthlyFee();

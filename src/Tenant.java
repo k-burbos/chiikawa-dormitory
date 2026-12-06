@@ -39,8 +39,8 @@ public class Tenant extends Chiikawas {
         this.bill = bill;
     }
 
-    public Room getRoomNumber() {
-        return roomNumber;
+    public int getRoomNumber() {
+        return roomNumber.getRoomNumber();
     }
 
     public void setRoomNumber(Room roomNumber) {
