@@ -1,23 +1,15 @@
 public class ChiikawaFactory {
     public Tenant createChiikawa(String name) {
-        switch(name) {
-            case "Chiikawa":
-                return new Tenant.Chiikawa();
-            case "Furuhonya":
-                return new Tenant.Furuhonya();
-            case "Hachiware":
-                return new Tenant.Hachiware();
-            case "Momonga":
-                return new Tenant.Momonga();
-            case "Rakko":
-                return new Tenant.Rakko();
-            case "Shisa":
-                return new Tenant.Shisa();
-            case "Usagi":
-                return new Tenant.Usagi();
-            case "Kurimanju":
-                return new Tenant.Kurimanju();
-        }
-        return null;
+        return switch (name) {
+            case "Chiikawa" -> new Tenant.Chiikawa();
+            case "Furuhonya" -> new Tenant.Furuhonya();
+            case "Hachiware" -> new Tenant.Hachiware();
+            case "Momonga" -> new Tenant.Momonga();
+            case "Rakko" -> new Tenant.Rakko();
+            case "Shisa" -> new Tenant.Shisa();
+            case "Usagi" -> new Tenant.Usagi();
+            case "Kurimanju" -> new Tenant.Kurimanju();
+            default -> null;
+        };
     }
 }

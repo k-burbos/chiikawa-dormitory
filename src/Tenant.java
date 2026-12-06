@@ -39,25 +39,8 @@ public class Tenant extends Chiikawas {
         this.bill = bill;
     }
 
-    public int getRoomNumber() {
-        return roomNumber.getRoomNumber();
-    }
-
-    public void setRoomNumber(Room roomNumber) {
-        this.roomNumber = roomNumber;
-    }
-
     public int getNumberOfBeds() {
         return numberOfBeds;
-    }
-
-    public void setNumberOfBeds(int numberOfBeds) {
-        if (numberOfBeds <= 0) {
-            throw new IllegalArgumentException(
-                    "Number of beds must be greater than zero.");
-        }
-
-        this.numberOfBeds = numberOfBeds;
     }
 
     public int getMonthsLeft() {
@@ -73,18 +56,10 @@ public class Tenant extends Chiikawas {
         this.monthsLeft = monthsLeft;
     }
 
-    public TransactionR getTransactionRecord() {
-        return transactionRecord;
-    }
-
     public void setTransactionRecord(TransactionR transactionRecord) {
         this.transactionRecord = transactionRecord == null
                 ? new TransactionR()
                 : transactionRecord;
-    }
-
-    public void payRent(double amount) {
-        payRent(amount, new Cash());
     }
 
     public void payRent(double amount, Payment payment) {

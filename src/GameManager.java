@@ -28,10 +28,6 @@ public class GameManager {
         rooms.add(new Room.quadRoom());
     }
 
-    public static boolean isGameOverState() {
-        return gameOverState;
-    }
-
     public static ArrayList<Room> getRooms(){return rooms;}
 
     public static void setGameOverState(boolean gameOverState) {
@@ -53,8 +49,8 @@ public class GameManager {
     }
 
     public static int getRoom(String s){
-        if(s == "Single") return 0;
-        else if(s == "Double") return 1;
+        if(s.equals("Single")) return 0;
+        else if(s.equals("Double")) return 1;
         else return 2;
     }
 
@@ -66,15 +62,6 @@ public class GameManager {
         for(Room r : rooms) if(r.getTypeName().equals(typeName)) return r;
         return null;
     }
-
-    public static void addTenants(Tenant t){
-        tenants.add(t);
-    }
-
-    public static Tenant getTenant(int n){
-        return tenants.get(n);
-    }
-
     public static void start() {
         running = true;
         gameOverState = false;
