@@ -9,10 +9,11 @@ CORNEJO, Joseph Howard
 PESCADERO, Stephen John
 
 ------------------------------------------------------------------------------
-
+## Old Class Diagram
 ![img.png](img.png)
 
-
+## New Class Diagram
+![officialClassDiagramSeratoKawa.png](officialClassDiagramSeratoKawa.png)
 -------
 
 ## Details of Capstone
@@ -124,3 +125,6 @@ alongside the title above it.
 - Fixed the bug where tenants can occupy a room even though its already occupied
 - Fixed a bug where there's a minimized window of the startScreen if u close GameScreen
 - Fixed a bug where you can't say no if they are a tenant in the Quad room
+
+### December 8, 2026 
+- Finished new and revised class diagram

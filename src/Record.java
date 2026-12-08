@@ -1,6 +1,6 @@
 import java.io.*;
 import java.util.ArrayList;
-
+// not necessary, did not add to class diagram but will keep just in case
 public class Record {
 //    private ArrayList<Room> rooms = new ArrayList<>();
 
