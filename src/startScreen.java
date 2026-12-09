@@ -1,5 +1,7 @@
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.InputStream;
@@ -10,6 +12,7 @@ public class startScreen extends JFrame {
     private JButton playButton;
     private JButton exitButton;
     private JButton creditButton;
+
 
     public startScreen() {
         TenantCsvFileHandler.resetFiles();
@@ -29,12 +32,57 @@ public class startScreen extends JFrame {
         GraphicsDevice device = env.getDefaultScreenDevice();
         device.setFullScreenWindow(this);
 
+        styleImageButton(playButton,   "/Images/Elements/bsPinkButton.png", "/Images/Elements/bsPinkHoverButton.png", 300, 90);
+        styleImageButton(exitButton,   "/Images/Elements/bsPinkButton.png", "/Images/Elements/bsPinkHoverButton.png", 300, 90);
+        styleImageButton(creditButton, "/Images/Elements/bsPinkButton.png", "/Images/Elements/bsPinkHoverButton.png", 300, 90);
+
+        panel1.setLayout(null);          // turn off the automatic layout
+        panel1.add(playButton);
+        panel1.add(creditButton);
+        panel1.add(exitButton);
+
+        panel1.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                playButton.setBounds(scaled(panel1, 0.37, 0.45, 0.26, 0.10));
+                creditButton.setBounds(scaled(panel1, 0.37, 0.58, 0.26, 0.10));
+                exitButton.setBounds(scaled(panel1, 0.37, 0.71, 0.26, 0.10));
+            }
+        });
+
         setContentPane(panel1);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setVisible(true);
 //        setSize(1920, 1080);
         setTitle("Chiikawa Dormitory");
     }
+
+
+
+    private ImageIcon loadScaledIcon(String path, int w, int h) {
+        URL url = getClass().getResource(path);
+        if (url == null) return null;
+        Image img = new ImageIcon(url).getImage()
+                .getScaledInstance(w, h, Image.SCALE_SMOOTH);
+        return new ImageIcon(img);
+    }
+
+    private void styleImageButton(JButton b, String normalPath, String hoverPath, int w, int h) {
+        b.setIcon(loadScaledIcon(normalPath, w, h));
+        b.setRolloverIcon(loadScaledIcon(hoverPath, w, h));   // image shown on hover
+        b.setPressedIcon(loadScaledIcon(hoverPath, w, h));    // image shown while clicking
+
+        b.setHorizontalTextPosition(SwingConstants.CENTER);   // keeps "Play" text on top of the image
+        b.setVerticalTextPosition(SwingConstants.CENTER);
+        b.setForeground(Color.WHITE);
+
+        b.setContentAreaFilled(false);   // removes the gray Swing background
+        b.setBorderPainted(false);       // removes the border
+        b.setFocusPainted(false);        // removes the dotted focus box
+        b.setOpaque(false);
+        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+    }
+
     private static void setGlobalFont(String path, float size) {
         try (InputStream in = startScreen.class.getResourceAsStream(path)) {
             if (in == null) return;
@@ -58,7 +106,7 @@ public class startScreen extends JFrame {
     }
     public static void main(String[] args) {
         TenantCsvFileHandler.startFreshSession();
-        setGlobalFont("/Fonts/PixelifySans-Bold.ttf", 16f);
+        setGlobalFont("/Fonts/PixelifySans-Bold.ttf", 25f);
         startScreen a = new startScreen();
 
 //    a.setContentPane(a.panel1);
@@ -130,7 +178,7 @@ public class startScreen extends JFrame {
         };
     }
     public static void start(){
-        setGlobalFont("/Fonts/PixelifySans-Bold.ttf", 16f);
+        setGlobalFont("/Fonts/PixelifySans-Bold.ttf", 25f);
         new startScreen().setVisible(true);
     }
 }

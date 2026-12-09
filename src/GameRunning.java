@@ -29,6 +29,8 @@ public class GameRunning extends JFrame{
     private JLabel lblRent;
     private JPanel dayOverScreen;
     private boolean showOption = false;
+    private boolean hoverYes = false;
+    private boolean hoverNo = false;
     // This is the glide up function, so the kawas smoothly go up instead of suddenly appearing - BURBOS
     private static final double SPRITE_START_Y = 1.0; // starts off below screen
     private static final double SPRITE_END_Y = 0.209; // where they end up
@@ -846,6 +848,9 @@ public class GameRunning extends JFrame{
         URL pcBtnOptions = getClass().getResource("/Images/Elements/pcBtnOption.png");
         ImageIcon pcBtnIcon = (pcBtnOptions != null) ? new ImageIcon(pcBtnOptions) : null;
 
+        URL optionBtnHover = getClass().getResource("/Images/Elements/bsButtonHover.png");
+        ImageIcon optionBtnHoverIcon = (optionBtnHover != null) ? new ImageIcon(optionBtnHover) : null;
+
         baseScreen = new JPanel(){
 
             protected void paintComponent(Graphics g){
@@ -908,8 +913,8 @@ public class GameRunning extends JFrame{
                 drawImage(g, computerIcon, this, 0, 0, 1, 1);
                 drawImage(g, chatHeadIcon, this, 0.136, -0.074, 0.585, 0.644);
                 if (showOption) {
-                    drawImage(g, optionBtnIcon, this, 0.224, 0.787, 0.200, 0.180);
-                    drawImage(g, optionBtnIcon, this, 0.526, 0.787, 0.200, 0.180);
+                    drawImage(g, hoverYes ? optionBtnHoverIcon : optionBtnIcon, this, 0.224, 0.827, 0.200, 0.110);
+                    drawImage(g, hoverNo  ? optionBtnHoverIcon : optionBtnIcon, this, 0.526, 0.827, 0.200, 0.110);
                 }
                 drawImage(g, XbtnIcon, this, 0.95, 0.02, 0.03, 0.05);
                 drawImage(g, pcBtnIcon, this, 0.06, 0.62, 0.23, 0.06);
@@ -930,15 +935,46 @@ public class GameRunning extends JFrame{
 
         optnYes = new JLabel("YES", SwingConstants.CENTER);
         optnYes.setFont(bakso.deriveFont(Font.PLAIN, 24f));
-        optnYes.setForeground(Color.WHITE);
+        lblTalk.setForeground(new Color(0x301B1E));
         optnYes.setVisible(false);
         spriteTalks.add(optnYes);
 
         optnNo = new JLabel("NO", SwingConstants.CENTER);
         optnNo.setFont(bakso.deriveFont(Font.PLAIN, 24f));
-        optnNo.setForeground(Color.WHITE);
+        lblTalk.setForeground(new Color(0x301B1E));
         optnNo.setVisible(false);
         spriteTalks.add(optnNo);
+
+        optnYes.addMouseListener(new MouseAdapter() {
+            @Override public void mouseEntered(MouseEvent e) { hoverYes = true;  spriteTalks.repaint(); }
+            @Override public void mouseExited(MouseEvent e)  { hoverYes = false; spriteTalks.repaint(); }
+        });
+
+        //change color txt when hovered
+        optnYes.addMouseListener(new MouseAdapter() {
+            @Override public void mouseEntered(MouseEvent e) {
+                optnYes.setForeground(Color.WHITE);   // hover color
+            }
+            @Override public void mouseExited(MouseEvent e) {
+                optnYes.setForeground(new Color(0x301B1E));           // back to normal
+            }
+        });
+
+
+        optnNo.addMouseListener(new MouseAdapter() {
+            @Override public void mouseEntered(MouseEvent e) { hoverNo = true;  spriteTalks.repaint(); }
+            @Override public void mouseExited(MouseEvent e)  { hoverNo = false; spriteTalks.repaint(); }
+        });
+
+        optnNo.addMouseListener(new MouseAdapter() {
+            @Override public void mouseEntered(MouseEvent e) {
+                optnNo.setForeground(Color.WHITE);   // hover color
+            }
+            @Override public void mouseExited(MouseEvent e) {
+                optnNo.setForeground(new Color(0x301B1E));           // back to normal
+            }
+        });
+
 
         spriteTalks.addComponentListener(new ComponentAdapter() {
             @Override
