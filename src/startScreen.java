@@ -7,15 +7,12 @@ import java.net.URL;
 
 public class startScreen extends JFrame {
     private JPanel panel1;
-    private JLabel title;
     private JButton playButton;
     private JButton exitButton;
     private JButton creditButton;
 
     public startScreen() {
         TenantCsvFileHandler.resetFiles();
-        title.setFont(loadFont("/Fonts/BaksoSapi.otf", 36f));
-        title.setForeground(Color.BLACK);
         playButton.addActionListener(e -> {
             dispose();
             GameManager.start();
@@ -32,17 +29,36 @@ public class startScreen extends JFrame {
         GraphicsDevice device = env.getDefaultScreenDevice();
         device.setFullScreenWindow(this);
 
-
-
         setContentPane(panel1);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setVisible(true);
 //        setSize(1920, 1080);
         setTitle("Chiikawa Dormitory");
     }
+    private static void setGlobalFont(String path, float size) {
+        try (InputStream in = startScreen.class.getResourceAsStream(path)) {
+            if (in == null) return;
+            Font baseFont = Font.createFont(Font.TRUETYPE_FONT, in);
+            GraphicsEnvironment.getLocalGraphicsEnvironment().registerFont(baseFont);
 
+            javax.swing.plaf.FontUIResource uiFont =
+                    new javax.swing.plaf.FontUIResource(baseFont.deriveFont(Font.PLAIN, size));
+
+            java.util.Enumeration<Object> keys = UIManager.getDefaults().keys();
+            while (keys.hasMoreElements()) {
+                Object key = keys.nextElement();
+                Object value = UIManager.get(key);
+                if (value instanceof javax.swing.plaf.FontUIResource) {
+                    UIManager.put(key, uiFont);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
     public static void main(String[] args) {
         TenantCsvFileHandler.startFreshSession();
+        setGlobalFont("/Fonts/PixelifySans-Bold.ttf", 16f);
         startScreen a = new startScreen();
 
 //    a.setContentPane(a.panel1);
@@ -51,7 +67,15 @@ public class startScreen extends JFrame {
 //    a.setSize(1920, 1080);
 //    a.setTitle("Chiikawa Dormitory");
     }
-
+    private void drawImage(Graphics g, ImageIcon icon, JComponent p, double x, double y, double w, double h){
+        if(icon==null) return;
+        Rectangle r = scaled(p, x, y, w, h);
+        g.drawImage(icon.getImage(), r.x, r.y, r.width, r.height, p);
+    }
+    private Rectangle scaled(JComponent p, double x, double y, double w, double h){
+        return new Rectangle(
+                (int) (p.getWidth() * x), (int) (p.getHeight() * y), (int)(p.getWidth() * w), (int) (p.getHeight() * h));
+    }
     private Font loadFont(String path, float size) { // alows using of custom fonts
         try (InputStream in = getClass().getResourceAsStream(path)) {
             Font font = Font.createFont(Font.TRUETYPE_FONT, in);
@@ -66,6 +90,8 @@ public class startScreen extends JFrame {
     private void createUIComponents() { // makes the background of the panel into a custom image
         URL url = getClass().getResource("/Images/bgbg.gif");
         final ImageIcon bgIcon = (url != null) ? new ImageIcon(url) : null;
+        URL logo = getClass().getResource("/Images/chiikawa-dormitory-logo.png");
+        final ImageIcon startLogo = (logo != null) ? new ImageIcon(logo) : null;
 
         panel1 = new JPanel() {
             @Override
@@ -84,11 +110,27 @@ public class startScreen extends JFrame {
                 int y = (getHeight() - h) / 2;
 
                 g2.drawImage(bgIcon.getImage(),x, y, w, h, this);
+                if (startLogo != null) {
+                    Rectangle r = scaled(
+                            this,
+                            0.25, 0.08,
+                            0.50, 0.30
+                    );
+
+                    g2.drawImage(
+                            startLogo.getImage(),
+                            r.x, r.y,
+                            r.width, r.height,
+                            this
+                    );
+                }
+
                 g2.dispose();
             }
         };
     }
     public static void start(){
+        setGlobalFont("/Fonts/PixelifySans-Bold.ttf", 16f);
         new startScreen().setVisible(true);
     }
 }
