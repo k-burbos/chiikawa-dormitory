@@ -425,7 +425,7 @@ public class GameRunning extends JFrame{
         }
     }
     private Font loadBakso() { // allows me to use the new font, used this in startScreen too
-        try (InputStream is = getClass().getResourceAsStream("/Fonts/BaksoSapi.otf")) {
+        try (InputStream is = getClass().getResourceAsStream("/Fonts/PixelifySans-Bold.ttf")) {
             if(is == null) throw new Exception("Font file not found");
             Font f = Font.createFont(Font.TRUETYPE_FONT, is);
             GraphicsEnvironment.getLocalGraphicsEnvironment().registerFont(f);
@@ -434,7 +434,6 @@ public class GameRunning extends JFrame{
             e.printStackTrace();
             return new Font("Arial",Font.BOLD, 24);
         }
-
     }
 
     private Rectangle bubbleBounds(JComponent p) { // making this so that there's a box around the speech bubble, text won't go anywhere but there
