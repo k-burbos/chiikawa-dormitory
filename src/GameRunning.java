@@ -435,7 +435,6 @@ public class GameRunning extends JFrame{
             return new Font("Arial",Font.BOLD, 24);
         }
     }
-
     private Rectangle bubbleBounds(JComponent p) { // making this so that there's a box around the speech bubble, text won't go anywhere but there
         return scaled(p, 0.335, 0.10, 0.215, 0.20);
     }
@@ -520,7 +519,7 @@ public class GameRunning extends JFrame{
 
         // Initial positions.
         lblOptionsLocal.setBounds(
-                scaled(panel, 0.20, 0.46, 0.09, 0.04)
+                scaled(panel, 0.13, 0.50, 0.10, 0.04)
         );
         lblShowRecordsLocal.setBounds(
                 scaled(panel, 0.19, 0.52, 0.23, 0.06)
@@ -534,13 +533,13 @@ public class GameRunning extends JFrame{
             @Override
             public void componentResized(ComponentEvent e) {
                 lblOptionsLocal.setBounds(
-                        scaled(panel, 0.20, 0.46, 0.09, 0.04)
+                        scaled(panel, 0.13, 0.55, 0.10, 0.04)
                 );
                 lblShowRecordsLocal.setBounds(
-                        scaled(panel, 0.19, 0.52, 0.23, 0.06)
+                        scaled(panel, 0.11, 0.62, 0.23, 0.06)
                 );
                 lblShowRoomsLocal.setBounds(
-                        scaled(panel, 0.19, 0.59, 0.23, 0.06)
+                        scaled(panel, 0.11, 0.69, 0.23, 0.06)
                 );
             }
         });
@@ -749,21 +748,9 @@ public class GameRunning extends JFrame{
                 }
         );
 
-        table.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.PLAIN,
-                        16
-                )
-        );
+        table.setFont(bakso.deriveFont(Font.PLAIN, 16f));
 
-        table.getTableHeader().setFont(
-                new Font(
-                        "SansSerif",
-                        Font.BOLD,
-                        16
-                )
-        );
+        table.getTableHeader().setFont(bakso.deriveFont(Font.PLAIN, 16f));
 
         table.setRowHeight(32);
         table.setShowVerticalLines(false);
@@ -801,13 +788,7 @@ public class GameRunning extends JFrame{
         JLabel descriptionLabel =
                 new JLabel(description);
 
-        descriptionLabel.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.PLAIN,
-                        15
-                )
-        );
+        descriptionLabel.setFont(bakso.deriveFont(Font.PLAIN, 15f));
 
         descriptionLabel.setForeground(
                 new Color(0x6B5A4D)
@@ -842,7 +823,6 @@ public class GameRunning extends JFrame{
     private void createUIComponents() throws Exception{
         // font
         bakso = loadBakso();
-
         // background
         URL bg = getClass().getResource("/Images/Backgrounds/bgBaseScreen.png");
         ImageIcon bgIcon = (bg != null) ? new ImageIcon(bg) : null;
@@ -874,8 +854,8 @@ public class GameRunning extends JFrame{
                 drawImage(g, tableIcon, this, 0, 0, 1, 1);
                 drawImage(g, computerIcon, this, 0, 0, 1, 1);
                 drawImage(g, XbtnIcon, this, 0.95, 0.02, 0.03, 0.05);
-                drawImage(g, pcBtnIcon, this, 0.12, 0.52, 0.23, 0.06);
-                drawImage(g, pcBtnIcon, this, 0.12, 0.59, 0.23, 0.06);
+                drawImage(g, pcBtnIcon, this, 0.06, 0.62, 0.23, 0.06);
+                drawImage(g, pcBtnIcon, this, 0.06, 0.69, 0.23, 0.06);
 
             }
         };
@@ -901,8 +881,8 @@ public class GameRunning extends JFrame{
                 drawImage(g, tableIcon, this, 0, 0, 1, 1);
                 drawImage(g, computerIcon, this, 0, 0, 1, 1);
                 drawImage(g, XbtnIcon, this, 0.95, 0.02, 0.03, 0.05);
-                drawImage(g, pcBtnIcon, this, 0.12, 0.52, 0.23, 0.06);
-                drawImage(g, pcBtnIcon, this, 0.12, 0.59, 0.23, 0.06);
+                drawImage(g, pcBtnIcon, this, 0.06, 0.62, 0.23, 0.06);
+                drawImage(g, pcBtnIcon, this, 0.06, 0.69, 0.23, 0.06);
 
             }
         };
@@ -932,8 +912,8 @@ public class GameRunning extends JFrame{
                     drawImage(g, optionBtnIcon, this, 0.526, 0.787, 0.200, 0.180);
                 }
                 drawImage(g, XbtnIcon, this, 0.95, 0.02, 0.03, 0.05);
-                drawImage(g, pcBtnIcon, this, 0.12, 0.52, 0.23, 0.06);
-                drawImage(g, pcBtnIcon, this, 0.12, 0.59, 0.23, 0.06);
+                drawImage(g, pcBtnIcon, this, 0.06, 0.62, 0.23, 0.06);
+                drawImage(g, pcBtnIcon, this, 0.06, 0.69, 0.23, 0.06);
             }
         };
 
@@ -1004,8 +984,8 @@ public class GameRunning extends JFrame{
                 drawImage(g, chatHeadIcon, this, 0.136, -0.074, 0.585, 0.644);
                 drawImage(g, XbtnIcon, this, 0.95, 0.02, 0.03, 0.05);
                 if(!leaving) drawImage(g, chatHeadIcon, this, 0.136, -0.074, 0.585, 0.644);
-                drawImage(g, pcBtnIcon, this, 0.12, 0.52, 0.23, 0.06);
-                drawImage(g, pcBtnIcon, this, 0.12, 0.59, 0.23, 0.06);
+                drawImage(g, pcBtnIcon, this, 0.06, 0.62, 0.23, 0.06);
+                drawImage(g, pcBtnIcon, this, 0.06, 0.69, 0.23, 0.06);
 
             }
         };
@@ -1054,8 +1034,8 @@ public class GameRunning extends JFrame{
                 drawImage(g, computerIcon, this, 0, 0, 1, 1);
                 drawImage(g, chatHeadIcon, this, 0.136, -0.074, 0.585, 0.644);
                 drawImage(g, XbtnIcon, this, 0.95, 0.02, 0.03, 0.05);
-                drawImage(g, pcBtnIcon, this, 0.12, 0.52, 0.23, 0.06);
-                drawImage(g, pcBtnIcon, this, 0.12, 0.59, 0.23, 0.06);
+                drawImage(g, pcBtnIcon, this, 0.06, 0.62, 0.23, 0.06);
+                drawImage(g, pcBtnIcon, this, 0.06, 0.69, 0.23, 0.06);
             }
         };
 
@@ -1092,8 +1072,8 @@ public class GameRunning extends JFrame{
                 drawImage(g, computerIcon, this, 0, 0, 1, 1);
                 drawImage(g, chatHeadIcon, this, 0.136, -0.074, 0.585, 0.644);
                 drawImage(g, XbtnIcon, this, 0.95, 0.02, 0.03, 0.05);
-                drawImage(g, pcBtnIcon, this, 0.12, 0.52, 0.23, 0.06);
-                drawImage(g, pcBtnIcon, this, 0.12, 0.59, 0.23, 0.06);
+                drawImage(g, pcBtnIcon, this, 0.06, 0.62, 0.23, 0.06);
+                drawImage(g, pcBtnIcon, this, 0.06, 0.69, 0.23, 0.06);
             }
         };
 
@@ -1134,8 +1114,8 @@ public class GameRunning extends JFrame{
                 drawImage(g, XbtnIcon, this, 0.95, 0.02, 0.03, 0.05);
 
                 if (!leaving) drawImage(g, chatHeadIcon, this, 0.136, -0.074, 0.585, 0.644);
-                drawImage(g, pcBtnIcon, this, 0.12, 0.52, 0.23, 0.06);
-                drawImage(g, pcBtnIcon, this, 0.12, 0.59, 0.23, 0.06);
+                drawImage(g, pcBtnIcon, this, 0.06, 0.62, 0.23, 0.06);
+                drawImage(g, pcBtnIcon, this, 0.06, 0.69, 0.23, 0.06);
             }
         };
 
@@ -1168,8 +1148,8 @@ public class GameRunning extends JFrame{
                 drawImage(g, tableIcon, this, 0, 0, 1, 1);
                 drawImage(g, computerIcon, this, 0, 0, 1, 1);
                 drawImage(g, XbtnIcon, this, 0.95, 0.02, 0.03, 0.05);
-                drawImage(g, pcBtnIcon, this, 0.12, 0.52, 0.23, 0.06);
-                drawImage(g, pcBtnIcon, this, 0.12, 0.59, 0.23, 0.06);
+                drawImage(g, pcBtnIcon, this, 0.06, 0.62, 0.23, 0.06);
+                drawImage(g, pcBtnIcon, this, 0.06, 0.69, 0.23, 0.06);
             }
         };
 
@@ -1201,8 +1181,8 @@ public class GameRunning extends JFrame{
                 drawImage(g, tableIcon, this, 0, 0, 1, 1);
                 drawImage(g, computerIcon, this, 0, 0, 1, 1);
                 drawImage(g, XbtnIcon, this, 0.95, 0.02, 0.03, 0.05);
-                drawImage(g, pcBtnIcon, this, 0.12, 0.52, 0.23, 0.06);
-                drawImage(g, pcBtnIcon, this, 0.12, 0.59, 0.23, 0.06);
+                drawImage(g, pcBtnIcon, this, 0.06, 0.62, 0.23, 0.06);
+                drawImage(g, pcBtnIcon, this, 0.06, 0.69, 0.23, 0.06);
             }
         };
 
